@@ -1,0 +1,32 @@
+# Delphi build output
+Win32/
+Win64/
+**/Win32/
+**/Win64/
+*.dcu
+*.exe
+*.dll
+*.bpl
+*.dcp
+*.map
+*.dsk
+
+# Delphi user-specific state
+*.dproj.local
+*.identcache
+*.stat
+__history/
+*.~*
+
+# Local database and backups
+*.db
+*.db-wal
+*.db-shm
+*.sqlite
+*.sqlite3
+*.bak
+*.backup
+
+# OS files
+Thumbs.db
+desktop.ini

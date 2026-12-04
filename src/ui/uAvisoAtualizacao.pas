@@ -26,6 +26,7 @@ type
     FBtSecundario: TBotao;
     FBtFechar: TBotao;
     procedure DefinirEstado(AEstado: TEstadoAviso; const Msg: string = '');
+    function AlturaTexto(const Txt: string): Integer;
     procedure BarraPaint(Sender: TObject);
     procedure BtPrincipalClick(Sender: TObject);
     procedure BtFecharClick(Sender: TObject);
@@ -118,9 +119,26 @@ begin
     FBtFechar.Left := Width - FBtFechar.Width - S(10);
 end;
 
+function TAvisoAtualizacao.AlturaTexto(const Txt: string): Integer;
+var
+  Bmp: TBitmap;
+  R: TRect;
+begin
+  // Altura que o texto ocupa no rótulo, com a mesma fonte e quebra de linha
+  Bmp := TBitmap.Create;
+  try
+    Bmp.Canvas.Font.Assign(FTexto.Font);
+    R := Rect(0, 0, FTexto.Width, 0);
+    DrawText(Bmp.Canvas.Handle, PChar(Txt), Length(Txt), R, DT_CALCRECT or DT_WORDBREAK or DT_NOPREFIX);
+    Result := R.Height;
+  finally
+    Bmp.Free;
+  end;
+end;
+
 procedure TAvisoAtualizacao.DefinirEstado(AEstado: TEstadoAviso; const Msg: string);
 var
-  Txt: string;
+  Txt, Prox, Resto: string;
   I: Integer;
 begin
   FEstado := AEstado;
@@ -135,12 +153,24 @@ begin
         FIcone.CorFundo := COR_PRIMARIA_SUAVE;
         FIcone.CorIcone := COR_PRIMARIA;
         FTitulo.Caption := 'Nova versão ' + FInfo.Versao + ' disponível';
+        // Mostra as novidades que cabem inteiras no espaço do texto
         Txt := '';
-        for I := 0 to Min(High(FInfo.Novidades), 1) do
+        for I := 0 to High(FInfo.Novidades) do
         begin
-          if Txt <> '' then
-            Txt := Txt + sLineBreak;
-          Txt := Txt + '• ' + FInfo.Novidades[I];
+          Prox := Txt;
+          if Prox <> '' then
+            Prox := Prox + sLineBreak;
+          Prox := Prox + '• ' + FInfo.Novidades[I];
+          if I < High(FInfo.Novidades) then
+            Resto := sLineBreak + Format('• e mais %d', [High(FInfo.Novidades) - I])
+          else
+            Resto := '';
+          if (Txt <> '') and (AlturaTexto(Prox + Resto) > FTexto.Height) then
+          begin
+            Txt := Txt + sLineBreak + Format('• e mais %d', [Length(FInfo.Novidades) - I]);
+            Break;
+          end;
+          Txt := Prox;
         end;
         if Txt = '' then
           Txt := 'Você está usando a versão ' + VersaoAtual + '.';

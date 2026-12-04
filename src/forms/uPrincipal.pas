@@ -7,7 +7,7 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Types,
   System.Generics.Collections, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls, Vcl.StdCtrls,
-  Vcl.Graphics, Vcl.Grids, uTema, uComponentes, uPaginaBase;
+  Vcl.Graphics, Vcl.Grids, uTema, uComponentes, uPaginaBase, uAtualizacao, uAvisoAtualizacao;
 
 type
   TFrmPrincipal = class(TForm)
@@ -20,6 +20,9 @@ type
     FPaginas: TDictionary<string, TPagina>;
     FAtual: string;
     FProximoTopo: Integer;
+    FAviso: TAvisoAtualizacao;
+    FTimerAtualizacao: TTimer;
+    procedure TimerAtualizacaoTimer(Sender: TObject);
     procedure MontarMenu;
     procedure AddSecao(const Titulo: string);
     procedure AddItem(const Chave, Titulo, Icone: string);
@@ -39,6 +42,7 @@ type
     constructor Create(AOwner: TComponent); override;
     destructor Destroy; override;
     procedure AbrirPagina(const AChave: string);
+    procedure MostrarAvisoAtualizacao(const AInfo: TInfoVersao);
   end;
 
 var
@@ -79,6 +83,12 @@ begin
   MontarMenu;
   AbrirPagina('dashboard');
   AplicarIcone;
+
+  // Procura atualização alguns segundos depois de abrir, sem atrasar a abertura
+  FTimerAtualizacao := TTimer.Create(Self);
+  FTimerAtualizacao.Interval := 4000;
+  FTimerAtualizacao.OnTimer := TimerAtualizacaoTimer;
+  FTimerAtualizacao.Enabled := True;
 end;
 
 { Ícone do app (barra de tarefas / Alt+Tab) desenhado a partir do logotipo:
@@ -286,6 +296,32 @@ begin
   end;
   P.Atualizar;
   AtualizarContadores;
+  if (FAviso <> nil) and FAviso.Visible then
+    FAviso.BringToFront;
+end;
+
+procedure TFrmPrincipal.TimerAtualizacaoTimer(Sender: TObject);
+begin
+  FTimerAtualizacao.Enabled := False;
+  VerificarAtualizacao(
+    procedure(Resultado: TResultadoVerificacao; const Info: TInfoVersao; const Erro: string)
+    begin
+      // Sem internet ou já atualizado: não incomoda o usuário
+      if Resultado = rvDisponivel then
+        MostrarAvisoAtualizacao(Info);
+    end);
+end;
+
+procedure TFrmPrincipal.MostrarAvisoAtualizacao(const AInfo: TInfoVersao);
+begin
+  if FAviso <> nil then
+  begin
+    // Já está baixando ou pronto: só mostra de novo
+    FAviso.Visible := True;
+    FAviso.Reposicionar;
+    Exit;
+  end;
+  FAviso := TAvisoAtualizacao.Mostrar(FConteudo, AInfo);
 end;
 
 procedure TFrmPrincipal.AtualizarContadores;

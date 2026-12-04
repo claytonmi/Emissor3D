@@ -41,7 +41,7 @@
   <section class="hero" id="inicio">
     <div class="hero-fundo" aria-hidden="true"><div class="grade"></div><div class="brilho b1"></div><div class="brilho b2"></div></div>
     <div class="largura hero-conteudo">
-      <span class="selo"><span class="ponto"></span> Versão 2.1 · Pix com QR Code no orçamento</span>
+      <span class="selo"><span class="ponto"></span> Versão <span data-campo="versao">2.2</span> · Atualização automática</span>
       <h1>Preço certo, orçamento bonito e pedido sob controle.</h1>
       <p class="sub">O Emissor3D é o sistema para quem <strong>vende peças impressas em 3D</strong>. Calcule o custo real de cada peça, envie orçamentos profissionais em PDF ou pelo WhatsApp e acompanhe cada pedido até o pagamento.</p>
       <div class="acoes">
@@ -53,7 +53,7 @@
       </div>
       <ul class="garantias">
         <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>100% gratuito</li>
-        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Sem instalação</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Atualiza sozinho</li>
         <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Funciona offline</li>
         <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Seus dados ficam no seu PC</li>
       </ul>
@@ -79,7 +79,7 @@
     <div><strong>8</strong><span>componentes no cálculo do custo</span></div>
     <div><strong>1 clique</strong><span>do orçamento para o pedido</span></div>
     <div><strong>PDF + WhatsApp</strong><span>com Pix copia e cola</span></div>
-    <div><strong>2,6 MB</strong><span>leve, abre em segundos</span></div>
+    <div><strong>Automático</strong><span>avisa e instala novas versões</span></div>
   </section>
 
   <!-- RECURSOS -->
@@ -230,7 +230,7 @@
         <h2>Do download ao primeiro orçamento em 3 passos</h2>
       </div>
       <ol class="passos">
-        <li class="revelar"><span>1</span><h3>Baixe e abra</h3><p>Extraia o zip e abra o <code>Emissor3D.exe</code>. Não precisa instalar nem criar conta.</p></li>
+        <li class="revelar"><span>1</span><h3>Baixe e instale</h3><p>Abra o instalador e clique em <em>Instalar</em>. Não pede senha de administrador nem cadastro.</p></li>
         <li class="revelar"><span>2</span><h3>Configure uma vez</h3><p>Cadastre sua empresa, logotipo, impressoras, materiais, custos e sua chave Pix.</p></li>
         <li class="revelar"><span>3</span><h3>Orce e venda</h3><p>Calcule, gere o orçamento, envie pelo WhatsApp e converta em pedido quando aprovar.</p></li>
       </ol>
@@ -244,25 +244,25 @@
         <div class="download-texto">
           <img src="assets/icone-180.png" alt="" width="72" height="72">
           <h2>Baixe o Emissor3D</h2>
-          <p>Gratuito, leve e sem instalação. Seus dados ficam guardados no seu computador.</p>
-          <a class="btn btn-claro btn-grande" href="download/Emissor3D-2.1-windows.zip" download>
+          <p>Gratuito, leve e com atualização automática. Seus dados ficam guardados no seu computador.</p>
+          <a class="btn btn-claro btn-grande" href="download/Emissor3D-Setup-2.2.exe" download>
             <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
-            Baixar versão 2.1 para Windows
+            Baixar versão <span data-campo="versao">2.2</span> para Windows
           </a>
-          <span class="download-info">Arquivo .zip · 2,6 MB · Windows 10 e 11</span>
+          <span class="download-info">Instalador · <span data-campo="tamanho">3,9 MB</span> · Windows 10 e 11</span>
         </div>
         <div class="download-detalhes">
           <h3>Antes de abrir</h3>
           <ol>
-            <li>Extraia o arquivo zip (clique com o botão direito › <em>Extrair tudo</em>).</li>
-            <li>Abra <code>Emissor3D.exe</code>.</li>
+            <li>Abra o arquivo <code>Emissor3D-Setup</code> que você baixou.</li>
+            <li>Clique em <em>Instalar</em>. O atalho aparece no menu Iniciar (e na área de trabalho, se quiser).</li>
             <li>Se aparecer <em>“O Windows protegeu o computador”</em>, clique em <em>Mais informações</em> › <em>Executar assim mesmo</em>. O aviso aparece em programas novos sem assinatura digital.</li>
           </ol>
           <h3>Requisitos</h3>
           <p>Windows 10 ou 11 · 50 MB livres · sem internet obrigatória</p>
           <details class="hash">
             <summary>Verificar integridade (SHA-256)</summary>
-            <code>821D179514A21671AADB98A1FDE5B1EB0E87D5A38DF77AF393BBA8B8C16ECE81</code>
+            <code data-campo="sha256">5C37B74C77206A848D7C75F6CD494A73FDFCE00559A6F7456D9DB456B056C5EC</code>
           </details>
         </div>
       </div>
@@ -299,7 +299,7 @@
         </details>
         <details>
           <summary>Como atualizo para uma nova versão?</summary>
-          <p>Baixe o novo zip e substitua o <code>Emissor3D.exe</code>. Seus dados continuam no mesmo lugar e o banco é atualizado automaticamente.</p>
+          <p>Não precisa fazer nada. Ao abrir, o Emissor3D verifica se há versão nova e mostra um aviso no canto da tela. Clique em <em>Atualizar agora</em>: ele baixa em segundo plano, confere o arquivo e instala por cima, sem perder nenhum dado. Também dá para verificar em <em>Configurações › Dados e backup</em>.</p>
         </details>
       </div>
     </div>

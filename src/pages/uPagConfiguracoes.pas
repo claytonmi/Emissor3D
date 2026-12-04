@@ -37,6 +37,8 @@ type
     ImgLogo: TImage;
     LbLogo: TLabel;
     LbBanco: TLabel;
+    LbVersao: TLabel;
+    BtAtualizacao: TBotao;
     // Recebimentos
     CkPix, CkPixQR, CkTed, CkCredito, CkDebito, CkBoleto, CkDinheiro: TCheckBox;
     CbPixTipo, CbTedTipo, CbBolProvedor: TComboModerno;
@@ -64,6 +66,7 @@ type
     procedure BtBackupClick(Sender: TObject);
     procedure BtPastaDocsClick(Sender: TObject);
     procedure BtPastaBancoClick(Sender: TObject);
+    procedure BtAtualizacaoClick(Sender: TObject);
   protected
     procedure Montar; override;
   public
@@ -74,7 +77,8 @@ type
 implementation
 
 uses
-  System.Math, FireDAC.Comp.Client, uUtil, uBanco, uServicos, uPix, uRecebimento, uDlgPix;
+  System.Math, FireDAC.Comp.Client, uUtil, uBanco, uServicos, uPix, uRecebimento, uDlgPix,
+  uAtualizacao, uPrincipal;
 
 const
   NOMES_ABAS: array[0..3] of string = ('Precificação e documentos', 'Empresa', 'Recebimentos', 'Dados e backup');
@@ -331,6 +335,13 @@ begin
   B.SetBounds(S(24), S(84), B.Width, S(40));
   NovoBotao(C, 'Pasta dos PDFs', ICO_PASTA, ebSecundario, BtPastaDocsClick).SetBounds(B.Left + B.Width + S(10), S(84), S(170), S(40));
   NovoBotao(C, 'Pasta do banco', ICO_PASTA, ebSecundario, BtPastaBancoClick).SetBounds(B.Left + B.Width + S(190), S(84), S(170), S(40));
+
+  C := NovoCard(A, 0, 166, 1020, 130);
+  NovoRotulo(C, 24, 20, 'Atualizações', 12, COR_TEXTO, True);
+  LbVersao := NovoRotulo(C, 24, 46, 'Versão instalada: ' + VersaoAtual +
+    '   ·   o sistema verifica sozinho ao abrir e avisa quando houver novidade.', 9, COR_TEXTO_SUAVE);
+  BtAtualizacao := NovoBotao(C, 'Verificar atualizações', ICO_ATUALIZAR, ebSuave, BtAtualizacaoClick);
+  BtAtualizacao.SetBounds(S(24), S(72), BtAtualizacao.Width, S(40));
 end;
 
 procedure TPagConfiguracoes.Atualizar;
@@ -583,6 +594,30 @@ procedure TPagConfiguracoes.BtRemoverLogoClick(Sender: TObject);
 begin
   FLogo := '';
   MostrarLogo;
+end;
+
+procedure TPagConfiguracoes.BtAtualizacaoClick(Sender: TObject);
+var
+  Bt: TBotao;
+begin
+  Bt := BtAtualizacao;
+  Bt.Enabled := False;
+  Bt.Caption := 'Verificando...';
+  VerificarAtualizacao(
+    procedure(Resultado: TResultadoVerificacao; const Info: TInfoVersao; const Erro: string)
+    begin
+      Bt.Caption := 'Verificar atualizações';
+      Bt.Enabled := True;
+      case Resultado of
+        rvDisponivel:
+          FrmPrincipal.MostrarAvisoAtualizacao(Info);
+        rvAtualizado:
+          MsgInfo('Você já está usando a versão mais recente (' + VersaoAtual + ').');
+        rvFalha:
+          MsgAviso('Não foi possível verificar atualizações agora. Confira sua conexão com a internet.' +
+            sLineBreak + sLineBreak + Erro);
+      end;
+    end);
 end;
 
 procedure TPagConfiguracoes.BtBackupClick(Sender: TObject);

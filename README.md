@@ -2,13 +2,19 @@
 
 Sistema desktop (Delphi VCL) para quem vende peças impressas em 3D: calcula o preço justo de cada peça, emite orçamentos profissionais em PDF, envia pelo WhatsApp e acompanha pedidos até a entrega e o recebimento.
 
-**Site e download:** https://claytonmi.github.io/Emissor3D/ · [baixar a versão 2.1 para Windows](docs/download/Emissor3D-2.1-windows.zip)
+**Site e download:** https://claytonmi.github.io/Emissor3D/ · [baixar o instalador para Windows](https://claytonmi.github.io/Emissor3D/#download)
 
 ![Painel do Emissor3D](docs/assets/tela-painel.jpg)
 
 ## Download
 
-Baixe o zip, extraia e abra `Emissor3D.exe` — não precisa instalar. Requer Windows 10 ou 11. Os dados ficam em `%LOCALAPPDATA%\DBEmissor3D`.
+Baixe o instalador `Emissor3D-Setup-X.Y.exe` no site e clique em *Instalar*. Ele instala só para o usuário atual (`%LOCALAPPDATA%\Programs\Emissor3D`), sem pedir administrador, e cria o atalho no menu Iniciar. Requer Windows 10 ou 11. Os dados ficam em `%LOCALAPPDATA%\DBEmissor3D` e não são tocados pelo instalador nem pela desinstalação.
+
+### Atualização automática
+
+Alguns segundos depois de abrir, o app consulta `https://claytonmi.github.io/Emissor3D/versao.json`. Se houver versão mais nova, aparece um aviso no canto da tela; em *Atualizar agora* ele baixa o instalador em segundo plano, confere o SHA-256, fecha, instala por cima em modo silencioso e abre de novo. Também há o botão *Verificar atualizações* em *Configurações › Dados e backup*. Sem internet, nada acontece.
+
+Para testar com outro servidor, defina a variável de ambiente `EMISSOR3D_URL_ATUALIZACAO` com o endereço de um `versao.json` (o `url` do instalador precisa ser https).
 
 ## Funcionalidades
 
@@ -51,14 +57,18 @@ src/
   pages/     páginas do menu lateral (painel, calculadora, listas, configurações)
   forms/     janela principal e splash
   tests/     TestesNucleo.dpr – testes de console do cálculo e do banco
-docs/        site de apresentação (GitHub Pages) e o pacote para download
+docs/        site de apresentação (GitHub Pages), instalador para download e versao.json
+instalador/  script do Inno Setup (Emissor3D.iss) e publicar.ps1
 ```
 
 ### Publicar uma nova versão
 
-1. Compile em **Release** (Project Manager › Build Configurations › Release, Shift+F9).
-2. Renomeie `src/Win32/Release/uProjectEmissor3D.exe` para `Emissor3D.exe`, coloque junto com `distribuicao/LEIA-ME.txt` numa pasta `Emissor3D` e compacte como `Emissor3D-X.Y-windows.zip` em `docs/download/`.
-3. Atualize o link, o tamanho e o SHA-256 (`Get-FileHash arquivo.zip`) em `docs/index.html` e faça o push: o GitHub Pages publica sozinho.
+Requer o [Inno Setup 6](https://jrsoftware.org/isdl.php).
+
+1. Aumente a versão em *Project › Options › Version Info* (ex.: 2.3.0.0) e em `VERSAO_SISTEMA` (`core/uBanco.pas`).
+2. Compile em **Release** (Shift+F9).
+3. Rode `.\instalador\publicar.ps1 -Versao 2.3 -Novidades "Novidade 1", "Novidade 2"`. Ele gera o instalador em `saida/`, copia para `docs/download/`, escreve `docs/versao.json` (versão, link, SHA-256, novidades) e atualiza versão, tamanho e hash no site.
+4. Faça commit e push na `main`. Em 1–2 minutos o GitHub Pages publica e todos os usuários recebem o aviso de atualização.
 
 Toda a interface é construída em código (sem DFMs), com escala por DPI.
 

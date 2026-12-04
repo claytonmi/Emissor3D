@@ -30,3 +30,9 @@ __history/
 # OS files
 Thumbs.db
 desktop.ini
+
+# Saída do instalador (Inno Setup)
+saida/
+
+# Instalador publicado no site (GitHub Pages)
+!docs/download/*.exe

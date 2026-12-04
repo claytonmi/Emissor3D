@@ -11,10 +11,12 @@ uses
   uQRCode in 'core\uQRCode.pas',
   uPix in 'core\uPix.pas',
   uRecebimento in 'core\uRecebimento.pas',
+  uAtualizacao in 'core\uAtualizacao.pas',
   uDocumentoHTML in 'core\uDocumentoHTML.pas',
   uTema in 'ui\uTema.pas',
   uComponentes in 'ui\uComponentes.pas',
   uPainelCusto in 'ui\uPainelCusto.pas',
+  uAvisoAtualizacao in 'ui\uAvisoAtualizacao.pas',
   uDlgBase in 'dialogs\uDlgBase.pas',
   uDlgCadastros in 'dialogs\uDlgCadastros.pas',
   uDlgItem in 'dialogs\uDlgItem.pas',
@@ -33,8 +35,24 @@ uses
 
 var
   Splash: TFrmSplash;
+  Mutex: THandle;
+  Janela: HWND;
 
 begin
+  // Uma instância só. O instalador também usa este mutex para saber se o app está aberto.
+  Mutex := CreateMutex(nil, False, MUTEX_INSTANCIA);
+  if (Mutex <> 0) and (GetLastError = ERROR_ALREADY_EXISTS) then
+  begin
+    Janela := FindWindow('TFrmPrincipal', nil);
+    if Janela <> 0 then
+    begin
+      if IsIconic(Janela) then
+        ShowWindow(Janela, SW_RESTORE);
+      SetForegroundWindow(Janela);
+    end;
+    Exit;
+  end;
+
   {$WARN SYMBOL_PLATFORM OFF}
   ReportMemoryLeaksOnShutdown := DebugHook <> 0;
   {$WARN SYMBOL_PLATFORM ON}

@@ -17,7 +17,7 @@ uses
 
 const
   VERSAO_BANCO = 4;
-  VERSAO_SISTEMA = '2.3';
+  VERSAO_SISTEMA = '2.3.1';
 
 type
   TConfig = record

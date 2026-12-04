@@ -77,10 +77,11 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.3.0.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.3.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.3.1.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.3.1.0;Comments=</VerInfo_Keys>
         <VerInfo_Locale>1046</VerInfo_Locale>
         <VerInfo_MajorVer>2</VerInfo_MajorVer>
         <VerInfo_MinorVer>3</VerInfo_MinorVer>
+        <VerInfo_Release>1</VerInfo_Release>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win64)'!=''">
@@ -88,10 +89,11 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.3.0.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.3.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.3.1.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.3.1.0;Comments=</VerInfo_Keys>
         <VerInfo_Locale>1046</VerInfo_Locale>
         <VerInfo_MajorVer>2</VerInfo_MajorVer>
         <VerInfo_MinorVer>3</VerInfo_MinorVer>
+        <VerInfo_Release>1</VerInfo_Release>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -111,6 +113,7 @@
         <VerInfo_Locale>1046</VerInfo_Locale>
         <VerInfo_MajorVer>2</VerInfo_MajorVer>
         <VerInfo_MinorVer>3</VerInfo_MinorVer>
+        <VerInfo_Release>1</VerInfo_Release>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>

@@ -1,12 +1,12 @@
 {
-    "versao":  "2.3",
+    "versao":  "2.3.1",
     "data":  "2026-12-04",
-    "url":  "https://claytonmi.github.io/Emissor3D/download/Emissor3D-Setup-2.3.exe",
-    "sha256":  "30a7236ac28bae8341db6d743538ddace3b5fbc7580385b89891e81bc5418942",
-    "tamanho":  4153807,
+    "url":  "https://claytonmi.github.io/Emissor3D/download/Emissor3D-Setup-2.3.1.exe",
+    "sha256":  "ecd3d4e6482c6ba40b4aeedd34d31ec6b54c40795de53f5c12e22702339cda1c",
+    "tamanho":  4288487,
     "novidades":  [
-                      "Baixa automática do Pix com Mercado Pago (opcional)",
-                      "Aviso quando um pagamento é recebido",
-                      "Pix manual com sua chave continua grátis"
+                      "Pix automático usa a API nova do Mercado Pago (Orders)",
+                      "Passo a passo do Mercado Pago atualizado",
+                      "Aviso quando colam a Public Key no lugar do Access Token"
                   ]
 }

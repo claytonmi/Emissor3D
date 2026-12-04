@@ -1,0 +1,327 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Emissor3D — Orçamentos e pedidos para impressão 3D</title>
+<meta name="description" content="Programa gratuito para Windows que calcula o preço de peças impressas em 3D, emite orçamentos e pedidos em PDF com Pix QR Code e envia pelo WhatsApp.">
+<meta name="theme-color" content="#0b1020">
+<meta property="og:title" content="Emissor3D — Orçamentos e pedidos para impressão 3D">
+<meta property="og:description" content="Calcule o preço certo, emita orçamentos com Pix QR Code e acompanhe pedidos. Grátis para Windows.">
+<meta property="og:image" content="assets/tela-painel.jpg">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="assets/icone-32.png">
+<link rel="apple-touch-icon" href="assets/icone-180.png">
+<link rel="stylesheet" href="estilo.css">
+</head>
+<body>
+
+<header class="topo" id="topo">
+  <nav class="nav largura">
+    <a class="marca" href="#inicio" aria-label="Emissor3D, início">
+      <img src="assets/icone-180.png" alt="" width="34" height="34">
+      <span>Emissor<b>3D</b></span>
+    </a>
+    <button class="menu-btn" aria-label="Abrir menu" aria-expanded="false" aria-controls="menu">
+      <span></span><span></span>
+    </button>
+    <ul class="menu" id="menu">
+      <li><a href="#recursos">Recursos</a></li>
+      <li><a href="#telas">Telas</a></li>
+      <li><a href="#preco">Como calcula</a></li>
+      <li><a href="#pix">Pix</a></li>
+      <li><a href="#faq">Dúvidas</a></li>
+      <li><a class="btn btn-primario btn-pequeno" href="#download">Baixar grátis</a></li>
+    </ul>
+  </nav>
+</header>
+
+<main>
+  <!-- HERO -->
+  <section class="hero" id="inicio">
+    <div class="hero-fundo" aria-hidden="true"><div class="grade"></div><div class="brilho b1"></div><div class="brilho b2"></div></div>
+    <div class="largura hero-conteudo">
+      <span class="selo"><span class="ponto"></span> Versão 2.1 · Pix com QR Code no orçamento</span>
+      <h1>Preço certo, orçamento bonito e pedido sob controle.</h1>
+      <p class="sub">O Emissor3D é o sistema para quem <strong>vende peças impressas em 3D</strong>. Calcule o custo real de cada peça, envie orçamentos profissionais em PDF ou pelo WhatsApp e acompanhe cada pedido até o pagamento.</p>
+      <div class="acoes">
+        <a class="btn btn-primario btn-grande" href="#download">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+          Baixar para Windows
+        </a>
+        <a class="btn btn-vidro btn-grande" href="#telas">Ver o sistema</a>
+      </div>
+      <ul class="garantias">
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>100% gratuito</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Sem instalação</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Funciona offline</li>
+        <li><svg viewBox="0 0 24 24"><path d="m5 12 5 5L20 7"/></svg>Seus dados ficam no seu PC</li>
+      </ul>
+    </div>
+    <div class="largura hero-tela revelar">
+      <div class="janela">
+        <img src="assets/tela-painel.jpg" alt="Painel do Emissor3D com faturamento do mês, pedidos em andamento, gráfico dos últimos 6 meses e próximas entregas" width="1746" height="993" fetchpriority="high">
+      </div>
+      <div class="flutuante f1 revelar">
+        <span class="f-rotulo">Preço sugerido</span>
+        <strong>R$ 111,50</strong>
+        <span class="f-detalhe">margem real de 51,4%</span>
+      </div>
+      <div class="flutuante f2 revelar">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z"/></svg>
+        <div><strong>Pix gerado</strong><span>QR Code com valor do pedido</span></div>
+      </div>
+    </div>
+  </section>
+
+  <!-- NÚMEROS -->
+  <section class="numeros largura revelar" aria-label="Destaques">
+    <div><strong>8</strong><span>componentes no cálculo do custo</span></div>
+    <div><strong>1 clique</strong><span>do orçamento para o pedido</span></div>
+    <div><strong>PDF + WhatsApp</strong><span>com Pix copia e cola</span></div>
+    <div><strong>2,6 MB</strong><span>leve, abre em segundos</span></div>
+  </section>
+
+  <!-- RECURSOS -->
+  <section class="secao" id="recursos">
+    <div class="largura">
+      <div class="cabecalho revelar">
+        <span class="tag">Recursos</span>
+        <h2>Tudo que um negócio de impressão 3D precisa, num só lugar</h2>
+        <p>Feito para quem imprime sob encomenda: do primeiro contato com o cliente até a entrega e o recebimento.</p>
+      </div>
+      <div class="cards">
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2m3 0h3M8 15h2m3 0h3"/></svg></div>
+          <h3>Calculadora de preço</h3>
+          <p>Informe peso e tempo do fatiador e veja na hora material, energia, desgaste da máquina, falhas, mão de obra, lucro e impostos.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5M9 13h6M9 17h4"/></svg></div>
+          <h3>Orçamentos profissionais</h3>
+          <p>Vários itens, desconto, frete, embalagem e validade. Documento A4 com seu logotipo, pronto para salvar em PDF.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M3 5h2l2.4 10.2a1 1 0 0 0 1 .8h8.9a1 1 0 0 0 1-.8L20 8H6"/><circle cx="9" cy="20" r="1.3"/><circle cx="17" cy="20" r="1.3"/></svg></div>
+          <h3>Pedidos e produção</h3>
+          <p>Status de Aguardando a Entregue, previsão de entrega, valor recebido e saldo a receber em cada pedido.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h2v2h-2zM18 18h2v2h-2zM14 18h2v2h-2zM18 14h2v2h-2z"/></svg></div>
+          <h3>Pix com QR Code</h3>
+          <p>QR Code com o valor exato (padrão Banco Central) e código copia e cola no PDF, no WhatsApp e na tela de cobrança.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 0 1-11.6 7.1L4 20l1-4.2A8 8 0 1 1 20 12z"/><path d="M9 10c0 3 2 5 5 5"/></svg></div>
+          <h3>Envio pelo WhatsApp</h3>
+          <p>Monta a mensagem com itens, total, prazo e forma de pagamento e abre a conversa com o cliente.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="13" rx="2"/><path d="M3 10h18M7 15h3"/></svg></div>
+          <h3>Formas de recebimento</h3>
+          <p>Pix, transferência, cartão de crédito e débito com taxas, boleto, dinheiro e entrada (sinal) configuráveis.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M4 19V5M4 19h16M8 15v-4M12 15V8M16 15v-6"/></svg></div>
+          <h3>Painel do negócio</h3>
+          <p>Faturamento do mês, lucro, orçamentos em aberto, valores a receber e gráfico dos últimos 6 meses.</p>
+        </article>
+        <article class="card revelar">
+          <div class="icone"><svg viewBox="0 0 24 24"><path d="M12 3 4 7v10l8 4 8-4V7z"/><path d="m4 7 8 4 8-4M12 11v10"/></svg></div>
+          <h3>Cadastros completos</h3>
+          <p>Clientes com histórico, produtos com preço sempre atualizado, materiais com preço por kg e impressoras com custo/hora.</p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELAS -->
+  <section class="secao secao-escura" id="telas">
+    <div class="largura">
+      <div class="cabecalho revelar">
+        <span class="tag">Por dentro</span>
+        <h2>Uma interface moderna, pensada para o dia a dia</h2>
+        <p>Clique nas abas para conhecer as telas. Clique na imagem para ampliar.</p>
+      </div>
+      <div class="galeria revelar">
+        <div class="abas" role="tablist" aria-label="Telas do sistema">
+          <button role="tab" aria-selected="true" data-img="assets/tela-painel.jpg" data-txt="Painel com faturamento, lucro, entregas da semana e orçamentos recentes.">Painel</button>
+          <button role="tab" aria-selected="false" data-img="assets/tela-calculadora.jpg" data-txt="Calculadora: a composição do preço aparece enquanto você digita.">Calculadora</button>
+          <button role="tab" aria-selected="false" data-img="assets/tela-pedidos.jpg" data-txt="Lista de pedidos com status de produção e de pagamento.">Pedidos</button>
+          <button role="tab" aria-selected="false" data-img="assets/tela-pedido.jpg" data-txt="Pedido com itens, custos, lucro estimado e valor recebido.">Pedido</button>
+          <button role="tab" aria-selected="false" data-img="assets/tela-pix.jpg" data-txt="Cobrança Pix: QR Code com o valor do saldo ou da entrada, pronto para o cliente pagar.">Cobrar Pix</button>
+          <button role="tab" aria-selected="false" data-img="assets/tela-recebimentos.jpg" data-txt="Configuração de Pix, transferência, cartões, boleto e entrada.">Recebimentos</button>
+        </div>
+        <figure class="vitrine">
+          <div class="janela janela-clara">
+            <img id="vitrine-img" src="assets/tela-painel.jpg" alt="Tela do Emissor3D" width="1746" height="993" loading="lazy">
+          </div>
+          <figcaption id="vitrine-txt">Painel com faturamento, lucro, entregas da semana e orçamentos recentes.</figcaption>
+        </figure>
+      </div>
+    </div>
+  </section>
+
+  <!-- PREÇO -->
+  <section class="secao" id="preco">
+    <div class="largura duas-colunas">
+      <div class="revelar">
+        <span class="tag">Como calcula</span>
+        <h2>Pare de chutar preço. Saiba quanto cada peça custa de verdade.</h2>
+        <p>O Emissor3D soma tudo o que entra numa impressão, inclusive o que costuma ser esquecido: o desgaste da impressora, a energia e as peças que falham no meio do caminho.</p>
+        <div class="formula">
+          <code><span>custo</span> = material + energia + máquina + falhas + mão de obra + extras</code>
+          <code><span>preço</span> = custo × (1 + margem) ÷ (1 − impostos)</code>
+        </div>
+        <ul class="lista-check">
+          <li>Arredondamento automático para múltiplos de R$ 0,50</li>
+          <li>Margem e impostos (Simples, marketplace) configuráveis</li>
+          <li>Preço manual por item quando você quiser</li>
+          <li>Lucro real mostrado em cada orçamento e pedido</li>
+        </ul>
+      </div>
+      <div class="composicao revelar" aria-label="Exemplo de composição de preço">
+        <div class="comp-topo">
+          <span>Suporte de headset · 210 g · 7 h</span>
+          <strong>R$ 111,50</strong>
+        </div>
+        <div class="barra" aria-hidden="true">
+          <i style="--w:22.6%;--c:#6366f1"></i><i style="--w:1%;--c:#f59e0b"></i><i style="--w:9%;--c:#06b6d4"></i><i style="--w:3.3%;--c:#ef4444"></i><i style="--w:6.7%;--c:#a855f7"></i><i style="--w:51.4%;--c:#22c55e"></i><i style="--w:6%;--c:#94a3b8"></i>
+        </div>
+        <ul class="comp-lista">
+          <li><b style="--c:#6366f1"></b>Material<span>R$ 25,18</span></li>
+          <li><b style="--c:#f59e0b"></b>Energia elétrica<span>R$ 1,16</span></li>
+          <li><b style="--c:#06b6d4"></b>Máquina (depreciação + manutenção)<span>R$ 10,03</span></li>
+          <li><b style="--c:#ef4444"></b>Perdas e falhas<span>R$ 3,64</span></li>
+          <li><b style="--c:#a855f7"></b>Mão de obra<span>R$ 7,50</span></li>
+          <li class="total"><b style="--c:#0f172a"></b>Custo da peça<span>R$ 47,51</span></li>
+          <li><b style="--c:#22c55e"></b>Seu lucro<span class="verde">R$ 57,30</span></li>
+          <li><b style="--c:#94a3b8"></b>Impostos e taxas<span>R$ 6,69</span></li>
+        </ul>
+      </div>
+    </div>
+  </section>
+
+  <!-- PIX -->
+  <section class="secao secao-suave" id="pix">
+    <div class="largura duas-colunas inverter">
+      <div class="documento revelar">
+        <img src="assets/tela-documento.jpg" alt="Pedido em PDF com o bloco Como pagar, QR Code Pix com o valor da entrada e código copia e cola" width="1588" height="2250" loading="lazy">
+      </div>
+      <div class="revelar">
+        <span class="tag">Receba mais rápido</span>
+        <h2>O cliente aponta a câmera e paga. Sem digitar chave, sem errar valor.</h2>
+        <p>Cada orçamento e pedido sai com o bloco <strong>Como pagar</strong>: QR Code Pix com o valor exato, chave, favorecido e o código copia e cola. Se você trabalha com entrada, o QR já vem com o valor do sinal.</p>
+        <div class="mini-cards">
+          <div><strong>Pix</strong><span>QR Code com valor e identificação do pedido</span></div>
+          <div><strong>Transferência</strong><span>banco, agência e conta no documento</span></div>
+          <div><strong>Cartões</strong><span>parcelamento, link de pagamento e taxa descontada do lucro</span></div>
+          <div><strong>Entrada</strong><span>sinal em % para iniciar a produção</span></div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- PASSOS -->
+  <section class="secao" id="comecar">
+    <div class="largura">
+      <div class="cabecalho revelar">
+        <span class="tag">Comece em minutos</span>
+        <h2>Do download ao primeiro orçamento em 3 passos</h2>
+      </div>
+      <ol class="passos">
+        <li class="revelar"><span>1</span><h3>Baixe e abra</h3><p>Extraia o zip e abra o <code>Emissor3D.exe</code>. Não precisa instalar nem criar conta.</p></li>
+        <li class="revelar"><span>2</span><h3>Configure uma vez</h3><p>Cadastre sua empresa, logotipo, impressoras, materiais, custos e sua chave Pix.</p></li>
+        <li class="revelar"><span>3</span><h3>Orce e venda</h3><p>Calcule, gere o orçamento, envie pelo WhatsApp e converta em pedido quando aprovar.</p></li>
+      </ol>
+    </div>
+  </section>
+
+  <!-- DOWNLOAD -->
+  <section class="secao" id="download">
+    <div class="largura">
+      <div class="download revelar">
+        <div class="download-texto">
+          <img src="assets/icone-180.png" alt="" width="72" height="72">
+          <h2>Baixe o Emissor3D</h2>
+          <p>Gratuito, leve e sem instalação. Seus dados ficam guardados no seu computador.</p>
+          <a class="btn btn-claro btn-grande" href="download/Emissor3D-2.1-windows.zip" download>
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v12m0 0-5-5m5 5 5-5M4 21h16"/></svg>
+            Baixar versão 2.1 para Windows
+          </a>
+          <span class="download-info">Arquivo .zip · 2,6 MB · Windows 10 e 11</span>
+        </div>
+        <div class="download-detalhes">
+          <h3>Antes de abrir</h3>
+          <ol>
+            <li>Extraia o arquivo zip (clique com o botão direito › <em>Extrair tudo</em>).</li>
+            <li>Abra <code>Emissor3D.exe</code>.</li>
+            <li>Se aparecer <em>“O Windows protegeu o computador”</em>, clique em <em>Mais informações</em> › <em>Executar assim mesmo</em>. O aviso aparece em programas novos sem assinatura digital.</li>
+          </ol>
+          <h3>Requisitos</h3>
+          <p>Windows 10 ou 11 · 50 MB livres · sem internet obrigatória</p>
+          <details class="hash">
+            <summary>Verificar integridade (SHA-256)</summary>
+            <code>821D179514A21671AADB98A1FDE5B1EB0E87D5A38DF77AF393BBA8B8C16ECE81</code>
+          </details>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section class="secao" id="faq">
+    <div class="largura estreita">
+      <div class="cabecalho revelar">
+        <span class="tag">Dúvidas</span>
+        <h2>Perguntas frequentes</h2>
+      </div>
+      <div class="faq revelar">
+        <details>
+          <summary>O Emissor3D é gratuito mesmo?</summary>
+          <p>Sim. Você baixa, usa e não paga mensalidade. Não há limite de clientes, orçamentos ou pedidos.</p>
+        </details>
+        <details>
+          <summary>Onde ficam os meus dados?</summary>
+          <p>No seu próprio computador, num banco SQLite em <code>%LOCALAPPDATA%\DBEmissor3D</code>. Nada é enviado para a internet. Em <em>Configurações › Dados e backup</em> você faz cópias de segurança com um clique.</p>
+        </details>
+        <details>
+          <summary>O QR Code Pix funciona em qualquer banco?</summary>
+          <p>Sim. O código segue o padrão BR Code do Banco Central e é lido pelo app de qualquer banco. Basta cadastrar sua chave (CPF/CNPJ, celular, e-mail ou chave aleatória) em <em>Configurações › Recebimentos</em>. A confirmação do pagamento é feita por você, no seu banco.</p>
+        </details>
+        <details>
+          <summary>Dá para gerar boleto?</summary>
+          <p>O sistema guarda o emissor, o link, as instruções, a multa e os juros, e imprime tudo no documento. Para emitir boletos registrados automaticamente é preciso ter conta num banco ou intermediador (Asaas, Mercado Pago, Inter, Cora…).</p>
+        </details>
+        <details>
+          <summary>Funciona com impressora de resina?</summary>
+          <p>Sim. Cadastre a resina como material (preço por kg ou litro convertido) e a impressora com potência, valor e vida útil. O cálculo é o mesmo.</p>
+        </details>
+        <details>
+          <summary>Como atualizo para uma nova versão?</summary>
+          <p>Baixe o novo zip e substitua o <code>Emissor3D.exe</code>. Seus dados continuam no mesmo lugar e o banco é atualizado automaticamente.</p>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="rodape">
+  <div class="largura rodape-conteudo">
+    <a class="marca" href="#inicio"><img src="assets/icone-180.png" alt="" width="28" height="28"><span>Emissor<b>3D</b></span></a>
+    <p>Orçamentos e pedidos para impressão 3D · Feito em Delphi para Windows.</p>
+    <a class="link-git" href="https://github.com/claytonmi/Emissor3D">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a10 10 0 0 0-3.2 19.5c.5.1.7-.2.7-.5v-1.7c-2.8.6-3.4-1.3-3.4-1.3-.5-1.2-1.1-1.5-1.1-1.5-.9-.6.1-.6.1-.6 1 .1 1.5 1 1.5 1 .9 1.6 2.4 1.1 2.9.8.1-.7.4-1.1.6-1.3-2.2-.3-4.6-1.1-4.6-5a3.9 3.9 0 0 1 1-2.7c-.1-.3-.5-1.3.1-2.7 0 0 .9-.3 2.8 1a9.6 9.6 0 0 1 5 0c1.9-1.3 2.8-1 2.8-1 .6 1.4.2 2.4.1 2.7a3.9 3.9 0 0 1 1 2.7c0 3.9-2.4 4.7-4.6 5 .4.3.7.9.7 1.9V21c0 .3.2.6.7.5A10 10 0 0 0 12 2z"/></svg>
+      GitHub
+    </a>
+  </div>
+</footer>
+
+<div class="lightbox" id="lightbox" hidden>
+  <button class="fechar" aria-label="Fechar imagem">×</button>
+  <img alt="">
+</div>
+
+<script src="script.js"></script>
+</body>
+</html>

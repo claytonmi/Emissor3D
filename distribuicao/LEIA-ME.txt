@@ -1,0 +1,16 @@
+Emissor3D 2.1 - Orçamentos e pedidos de impressão 3D
+
+COMO USAR
+1. Extraia esta pasta para onde preferir (ex.: Documentos\Emissor3D).
+2. Abra Emissor3D.exe. Não precisa instalar nada.
+3. Na primeira execução o banco de dados é criado automaticamente em
+   %LOCALAPPDATA%\DBEmissor3D\banco.db
+4. Comece por Configurações: dados da empresa, logotipo, custos e Recebimentos (Pix).
+
+Se o Windows SmartScreen avisar "O Windows protegeu o computador",
+clique em "Mais informações" e depois em "Executar assim mesmo".
+Isso acontece com programas novos que ainda não têm assinatura digital.
+
+Requisitos: Windows 10 ou 11.
+
+Backup: Configurações > Dados e backup.

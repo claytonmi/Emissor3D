@@ -4,7 +4,7 @@
         <ProjectVersion>20.1</ProjectVersion>
         <FrameworkType>VCL</FrameworkType>
         <Base>True</Base>
-        <Config Condition="'$(Config)'==''">Debug</Config>
+        <Config Condition="'$(Config)'==''">Release</Config>
         <Platform Condition="'$(Platform)'==''">Win32</Platform>
         <ProjectName Condition="'$(ProjectName)'==''">uProjectEmissor3D</ProjectName>
         <TargetedPlatforms>3</TargetedPlatforms>
@@ -67,7 +67,7 @@
         <DCC_F>false</DCC_F>
         <DCC_K>false</DCC_K>
         <DCC_Namespace>System;Xml;Data;Datasnap;Web;Soap;Vcl;Vcl.Imaging;Vcl.Touch;Vcl.Samples;Vcl.Shell;$(DCC_Namespace)</DCC_Namespace>
-        <Icon_MainIcon>$(BDS)\bin\delphi_PROJECTICON.ico</Icon_MainIcon>
+        <Icon_MainIcon>Emissor3D.ico</Icon_MainIcon>
         <UWP_DelphiLogo44>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_44.png</UWP_DelphiLogo44>
         <UWP_DelphiLogo150>$(BDS)\bin\Artwork\Windows\UWP\delphi_UwpDefault_150.png</UWP_DelphiLogo150>
         <SanitizedProjectName>uProjectEmissor3D</SanitizedProjectName>
@@ -77,8 +77,10 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;Bde;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
-        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.1.0.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.1.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1046</VerInfo_Locale>
+        <VerInfo_MajorVer>2</VerInfo_MajorVer>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Base_Win64)'!=''">
@@ -86,8 +88,10 @@
         <DCC_Namespace>Winapi;System.Win;Data.Win;Datasnap.Win;Web.Win;Soap.Win;Xml.Win;$(DCC_Namespace)</DCC_Namespace>
         <BT_BuildType>Debug</BT_BuildType>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Keys>CompanyName=;FileDescription=$(MSBuildProjectName);FileVersion=1.0.0.0;InternalName=;LegalCopyright=;LegalTrademarks=;OriginalFilename=;ProgramID=com.embarcadero.$(MSBuildProjectName);ProductName=$(MSBuildProjectName);ProductVersion=1.0.0.0;Comments=</VerInfo_Keys>
-        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Keys>CompanyName=Emissor3D;FileDescription=Emissor3D - Orçamentos e pedidos de impressão 3D;FileVersion=2.1.0.0;InternalName=Emissor3D;LegalCopyright=;LegalTrademarks=;OriginalFilename=Emissor3D.exe;ProgramID=com.emissor3d.app;ProductName=Emissor3D;ProductVersion=2.1.0.0;Comments=</VerInfo_Keys>
+        <VerInfo_Locale>1046</VerInfo_Locale>
+        <VerInfo_MajorVer>2</VerInfo_MajorVer>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
         <Manifest_File>$(BDS)\bin\default_app.manifest</Manifest_File>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1)'!=''">
@@ -104,7 +108,9 @@
         <DCC_RemoteDebug>false</DCC_RemoteDebug>
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
         <VerInfo_IncludeVerInfo>true</VerInfo_IncludeVerInfo>
-        <VerInfo_Locale>1033</VerInfo_Locale>
+        <VerInfo_Locale>1046</VerInfo_Locale>
+        <VerInfo_MajorVer>2</VerInfo_MajorVer>
+        <VerInfo_MinorVer>1</VerInfo_MinorVer>
     </PropertyGroup>
     <PropertyGroup Condition="'$(Cfg_1_Win64)'!=''">
         <AppDPIAwarenessMode>PerMonitorV2</AppDPIAwarenessMode>
@@ -125,43 +131,30 @@
         <DelphiCompile Include="$(MainSource)">
             <MainSource>MainSource</MainSource>
         </DelphiCompile>
-        <DCCReference Include="forms\UPrincipal.pas">
-            <Form>FOrcamento</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uCadastroEmpresa.pas">
-            <Form>FCadastroEmpresa</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="datamodules\UDataModule.pas">
-            <Form>DataModulePrincipal</Form>
-            <FormType>dfm</FormType>
-            <DesignClass>TDataModule</DesignClass>
-        </DCCReference>
-        <DCCReference Include="forms\uSplash.pas">
-            <Form>uSplashInicial</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uCadastroDeClientes.pas">
-            <Form>uCadastroCliente</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uPesquisaClientes.pas">
-            <Form>uPesquisaCliente</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uCadastroProdutos.pas">
-            <Form>uCadastroProduto</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uPesquisaProdutos.pas">
-            <Form>uPesquisaProduto</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
-        <DCCReference Include="forms\uCadastroConfiguracoes.pas">
-            <Form>uCadastroDeConfiguracao</Form>
-            <FormType>dfm</FormType>
-        </DCCReference>
+        <DCCReference Include="core\uUtil.pas"/>
+        <DCCReference Include="core\uCalculo.pas"/>
+        <DCCReference Include="core\uBanco.pas"/>
+        <DCCReference Include="core\uServicos.pas"/>
+        <DCCReference Include="core\uQRCode.pas"/>
+        <DCCReference Include="core\uPix.pas"/>
+        <DCCReference Include="core\uRecebimento.pas"/>
+        <DCCReference Include="core\uDocumentoHTML.pas"/>
+        <DCCReference Include="ui\uTema.pas"/>
+        <DCCReference Include="ui\uComponentes.pas"/>
+        <DCCReference Include="ui\uPainelCusto.pas"/>
+        <DCCReference Include="dialogs\uDlgBase.pas"/>
+        <DCCReference Include="dialogs\uDlgCadastros.pas"/>
+        <DCCReference Include="dialogs\uDlgItem.pas"/>
+        <DCCReference Include="dialogs\uDlgPix.pas"/>
+        <DCCReference Include="dialogs\uDlgDocumento.pas"/>
+        <DCCReference Include="pages\uPaginaBase.pas"/>
+        <DCCReference Include="pages\uPagDashboard.pas"/>
+        <DCCReference Include="pages\uPagCalculadora.pas"/>
+        <DCCReference Include="pages\uPagDocumentos.pas"/>
+        <DCCReference Include="pages\uPagCadastros.pas"/>
+        <DCCReference Include="pages\uPagConfiguracoes.pas"/>
+        <DCCReference Include="forms\uSplash.pas"/>
+        <DCCReference Include="forms\uPrincipal.pas"/>
         <BuildConfiguration Include="Base">
             <Key>Base</Key>
         </BuildConfiguration>

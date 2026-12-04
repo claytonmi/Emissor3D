@@ -48,7 +48,20 @@ type
     EdBolTaxa, EdBolVenc, EdBolMulta, EdBolJuros, EdBolLink: TEditModerno;
     MmBolInstrucoes: TMemo;
     EdSinal: TEditModerno;
+    // Confirmação do Pix (manual ou Mercado Pago)
+    RbPixManual, RbPixAuto: TRadioButton;
+    EdMpToken, EdMpTaxa: TEditModerno;
+    BtMpTestar: TBotao;
+    LbMpConta: TLabel;
+    FMpConta, FMpTokenTestado: string;
     function NovaArea: TScrollBox;
+    procedure MontarBaixaPix(A: TScrollBox; Y: Integer);
+    procedure AtualizarModoPix;
+    procedure ModoPixClick(Sender: TObject);
+    procedure MostrarContaMp(const Conta: string; Ok: Boolean);
+    function TestarMercadoPago(Avisar: Boolean): Boolean;
+    procedure BtMpTestarClick(Sender: TObject);
+    procedure BtMpPainelClick(Sender: TObject);
     procedure MontarPrecos(A: TScrollBox);
     procedure MontarEmpresa(A: TScrollBox);
     procedure MontarRecebimentos(A: TScrollBox);
@@ -78,7 +91,7 @@ implementation
 
 uses
   System.Math, FireDAC.Comp.Client, uUtil, uBanco, uServicos, uPix, uRecebimento, uDlgPix,
-  uAtualizacao, uPrincipal;
+  uAtualizacao, uPrincipal, uMercadoPago;
 
 const
   NOMES_ABAS: array[0..3] of string = ('Precificação e documentos', 'Empresa', 'Recebimentos', 'Dados e backup');
@@ -277,8 +290,11 @@ begin
   NovoRotulo(C, 24, 340, 'Quando a forma de pagamento for "Transferência", o documento', 9, COR_TEXTO_FRACO);
   NovoRotulo(C, 24, 358, 'mostra estes dados (e a chave Pix como alternativa).', 9, COR_TEXTO_FRACO);
 
+  // Confirmação do Pix: manual (chave) ou automática (Mercado Pago)
+  MontarBaixaPix(A, 412);
+
   // Cartões
-  C := NovoCard(A, 0, 412, 500, 470);
+  C := NovoCard(A, 0, 850, 500, 470);
   NovoRotulo(C, 24, 20, 'Cartões', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'A taxa da maquininha é descontada do lucro estimado do pedido.', 9, COR_TEXTO_SUAVE);
   CkCredito := NovaCheck(C, 24, 76, 450, 'Aceitar cartão de crédito');
@@ -294,7 +310,7 @@ begin
   NovoRotulo(C, 24, 408, 'forma escolhida for "Cartão de crédito".', 9, COR_TEXTO_FRACO);
 
   // Boleto
-  C := NovoCard(A, 520, 412, 500, 470);
+  C := NovoCard(A, 520, 850, 500, 470);
   NovoRotulo(C, 24, 20, 'Boleto', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'Emitido pelo seu banco ou intermediador e enviado ao cliente.', 9, COR_TEXTO_SUAVE);
   CkBoleto := NovaCheck(C, 24, 76, 450, 'Aceitar boleto');
@@ -313,14 +329,164 @@ begin
   NovoRotulo(C, 24, 432, 'é preciso contrato e chave de API do intermediador.', 9, COR_TEXTO_FRACO);
 
   // Condições gerais
-  C := NovoCard(A, 0, 902, 1020, 156);
+  C := NovoCard(A, 0, 1340, 1020, 156);
   NovoRotulo(C, 24, 20, 'Condições de pagamento', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'Com entrada definida, o PDF, o WhatsApp e o Pix cobram primeiro a entrada; o restante fica para a entrega.',
     9, COR_TEXTO_SUAVE);
   EdSinal := NovoEdit(C, 24, 76, 200, 'Entrada para iniciar a produção', True, '%');
   CkDinheiro := NovaCheck(C, 260, 104, 300, 'Aceitar dinheiro na entrega/retirada');
 
-  NovoPainel(A, alNone, COR_FUNDO).SetBounds(0, S(1058), S(10), S(24));
+  NovoPainel(A, alNone, COR_FUNDO).SetBounds(0, S(1496), S(10), S(24));
+end;
+
+function Paragrafo(AParent: TWinControl; X, Y, W, H: Integer; const Texto: string; Cor: TColor;
+  Negrito: Boolean = False): TLabel;
+begin
+  Result := NovoRotulo(AParent, X, Y, Texto, 9, Cor, Negrito);
+  Result.AutoSize := False;
+  Result.WordWrap := True;
+  Result.SetBounds(S(X), S(Y), S(W), S(H));
+end;
+
+function NovoRadio(AParent: TWinControl; X, Y, W: Integer; const Texto: string; AOnClick: TNotifyEvent): TRadioButton;
+begin
+  Result := TRadioButton.Create(AParent);
+  Result.Parent := AParent;
+  Result.Caption := Texto;
+  Result.Font.Name := FONTE;
+  Result.Font.Size := 10;
+  Result.Font.Style := [fsBold];
+  Result.Font.Color := COR_TEXTO;
+  Result.Color := COR_CARD;
+  Result.SetBounds(S(X), S(Y), S(W), S(24));
+  Result.OnClick := AOnClick;
+end;
+
+procedure TPagConfiguracoes.MontarBaixaPix(A: TScrollBox; Y: Integer);
+var
+  C, Ajuda: TCard;
+  B: TBotao;
+begin
+  C := NovoCard(A, 0, Y, 1020, 418);
+  NovoRotulo(C, 24, 20, 'Confirmação dos pagamentos Pix', 12, COR_TEXTO, True);
+  NovoRotulo(C, 24, 46, 'Escolha quem confere se o cliente pagou: você, no app do banco, ou o Emissor3D, ' +
+    'sozinho, pelo Mercado Pago.', 9, COR_TEXTO_SUAVE);
+
+  RbPixManual := NovoRadio(C, 24, 80, 470, 'Manual: eu confiro no meu banco (grátis)', ModoPixClick);
+  Paragrafo(C, 46, 106, 440, 36, 'O QR Code usa a sua chave Pix. Quando o dinheiro cair, abra o pedido e ' +
+    'lance o valor recebido. Ideal para quem vende pouco.', COR_TEXTO_SUAVE);
+
+  RbPixAuto := NovoRadio(C, 24, 150, 470, 'Automático: Mercado Pago (baixa sozinha)', ModoPixClick);
+  Paragrafo(C, 46, 176, 440, 36, 'O QR Code é gerado na sua conta Mercado Pago e o pedido é marcado como pago ' +
+    'assim que o cliente paga. O Mercado Pago cobra uma taxa por Pix recebido.', COR_TEXTO_SUAVE);
+
+  EdMpToken := NovoEdit(C, 46, 222, 430, 'Access Token de produção (começa com APP_USR-)');
+  EdMpToken.PasswordChar := '•';
+  EdMpTaxa := NovoEdit(C, 46, 296, 120, 'Taxa por Pix', True, '%');
+  BtMpTestar := NovoBotao(C, 'Testar conexão', ICO_CHECK, ebSuave, BtMpTestarClick);
+  BtMpTestar.SetBounds(S(182), S(318), BtMpTestar.Width, S(38));
+  // Conta conectada ou motivo da falha, numa linha só
+  LbMpConta := Paragrafo(C, 46, 368, 440, 20, '', COR_TEXTO_SUAVE, True);
+  LbMpConta.WordWrap := False;
+  LbMpConta.EllipsisPosition := epEndEllipsis;
+
+  // Passo a passo para conectar
+  Ajuda := NovoCard(C, 520, 76, 476, 280);
+  Ajuda.CorFundo := COR_CABECALHO;
+  NovoRotulo(Ajuda, 20, 16, 'Como conectar o Mercado Pago (uns 5 minutos)', 10, COR_TEXTO, True);
+  Paragrafo(Ajuda, 20, 44, 436, 36, '1.  Abra o painel de desenvolvedor do Mercado Pago (botão abaixo), entre com ' +
+    'sua conta e clique em "Criar aplicação".', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 84, 436, 36, '2.  Na aplicação, abra "Credenciais de produção" e copie o Access Token ' +
+    '(começa com APP_USR-).', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 124, 436, 36, '3.  Tenha uma chave Pix cadastrada na conta Mercado Pago (app › Pix › ' +
+    'Minhas chaves).', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 164, 436, 36, '4.  Cole o token ao lado, clique em "Testar conexão" e salve.', COR_TEXTO_SUAVE);
+  B := NovoBotao(Ajuda, 'Abrir painel do Mercado Pago', ICO_ENVIAR, ebSecundario, BtMpPainelClick);
+  B.SetBounds(S(20), S(210), B.Width, S(38));
+
+  Paragrafo(C, 24, 394, 970, 18, 'O dinheiro cai na sua conta Mercado Pago. O Emissor3D só consulta se o Pix foi ' +
+    'pago; o token fica guardado protegido neste computador.', COR_TEXTO_FRACO);
+end;
+
+procedure TPagConfiguracoes.AtualizarModoPix;
+var
+  Auto: Boolean;
+begin
+  Auto := RbPixAuto.Checked;
+  EdMpToken.Enabled := Auto;
+  EdMpTaxa.Enabled := Auto;
+  BtMpTestar.Enabled := Auto;
+  LbMpConta.Visible := Auto;
+end;
+
+procedure TPagConfiguracoes.ModoPixClick(Sender: TObject);
+begin
+  // O Mercado Pago só gera o QR quando o Pix está aceito
+  if RbPixAuto.Checked and not CkPix.Checked then
+    CkPix.Checked := True;
+  AtualizarModoPix;
+  if RbPixAuto.Checked and (Trim(EdMpToken.Text) = '') and EdMpToken.CanFocus then
+    EdMpToken.SetFocus;
+end;
+
+procedure TPagConfiguracoes.MostrarContaMp(const Conta: string; Ok: Boolean);
+begin
+  if Conta = '' then
+    LbMpConta.Caption := ''
+  else if Ok then
+  begin
+    LbMpConta.Font.Color := COR_SUCESSO;
+    LbMpConta.Caption := '✓ Conectado à conta ' + Conta;
+  end
+  else
+  begin
+    LbMpConta.Font.Color := COR_PERIGO;
+    LbMpConta.Caption := Conta;
+  end;
+end;
+
+{ Confere o token no Mercado Pago e guarda a identificação da conta }
+function TPagConfiguracoes.TestarMercadoPago(Avisar: Boolean): Boolean;
+begin
+  Result := False;
+  if Trim(EdMpToken.Text) = '' then
+  begin
+    Erro(ABA_RECEBIMENTOS, 'Cole o Access Token do Mercado Pago, ou escolha a confirmação manual.', EdMpToken);
+    Exit;
+  end;
+  Screen.Cursor := crHourGlass;
+  try
+    try
+      FMpConta := MpConta(Trim(EdMpToken.Text));
+      FMpTokenTestado := Trim(EdMpToken.Text);
+      Result := True;
+    except
+      on E: Exception do
+      begin
+        Screen.Cursor := crDefault;
+        MostrarContaMp('Não conectado', False);
+        Erro(ABA_RECEBIMENTOS, 'Não foi possível conectar ao Mercado Pago:' + sLineBreak + sLineBreak +
+          E.Message, EdMpToken);
+        Exit;
+      end;
+    end;
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  MostrarContaMp(FMpConta, True);
+  if Avisar then
+    MsgInfo('Conexão com o Mercado Pago funcionando.' + sLineBreak + 'Conta: ' + FMpConta + sLineBreak + sLineBreak +
+      'Clique em "Salvar alterações" para começar a usar a baixa automática.');
+end;
+
+procedure TPagConfiguracoes.BtMpTestarClick(Sender: TObject);
+begin
+  TestarMercadoPago(True);
+end;
+
+procedure TPagConfiguracoes.BtMpPainelClick(Sender: TObject);
+begin
+  AbrirArquivo(MP_URL_PAINEL);
 end;
 
 procedure TPagConfiguracoes.MontarBackup(A: TScrollBox);
@@ -423,6 +589,19 @@ begin
   EdBolLink.Text := R.BoletoLink;
   MmBolInstrucoes.Text := R.BoletoInstrucoes;
   EdSinal.Valor := R.SinalPct;
+  RbPixAuto.Checked := R.MpAtivo;
+  RbPixManual.Checked := not R.MpAtivo;
+  EdMpToken.Text := R.MpToken;
+  EdMpTaxa.Valor := R.MpTaxa;
+  // Token salvo com a conta conferida: não precisa testar de novo ao salvar
+  FMpTokenTestado := IfThenStr(R.MpConta <> '', R.MpToken, '');
+  FMpConta := R.MpConta;
+  if R.MpAtivo and (R.MpToken = '') then
+    // Banco copiado de outro computador: o token protegido não pode ser lido aqui
+    MostrarContaMp('Cole o token de novo neste computador', False)
+  else
+    MostrarContaMp(R.MpConta, True);
+  AtualizarModoPix;
 
   LbBanco.Caption := 'Banco de dados: ' + Banco.Caminho + '   ·   PDFs: ' + PastaDocumentos;
 end;
@@ -485,6 +664,18 @@ begin
     Erro(ABA_RECEBIMENTOS, 'A entrada deve ser um percentual entre 0 e 99%.', EdSinal);
     Exit;
   end;
+  if RbPixAuto.Checked then
+  begin
+    if (EdMpTaxa.Valor < 0) or (EdMpTaxa.Valor >= 50) then
+    begin
+      Erro(ABA_RECEBIMENTOS, 'Informe a taxa do Mercado Pago por Pix (ex.: 0,99%).', EdMpTaxa);
+      Exit;
+    end;
+    // Token novo ou nunca conferido: testa antes de salvar
+    if Trim(EdMpToken.Text) <> FMpTokenTestado then
+      if not TestarMercadoPago(False) then
+        Exit;
+  end;
 
   Cfg := Banco.Config;
   Cfg.CustoKwh := EdKwh.Valor;
@@ -539,6 +730,11 @@ begin
   R.BoletoLink := EdBolLink.Text;
   R.BoletoInstrucoes := MmBolInstrucoes.Text;
   R.SinalPct := EdSinal.Valor;
+  R.MpAtivo := RbPixAuto.Checked;
+  R.MpToken := Trim(EdMpToken.Text);
+  R.MpTaxa := EdMpTaxa.Valor;
+  // Só guarda a conta se ela foi conferida com este mesmo token
+  R.MpConta := IfThenStr((R.MpToken <> '') and (R.MpToken = FMpTokenTestado), FMpConta, '');
   SalvarRecebimento(R);
 
   Result := True;

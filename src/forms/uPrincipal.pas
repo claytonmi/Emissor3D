@@ -7,7 +7,8 @@ interface
 uses
   Winapi.Windows, Winapi.Messages, System.SysUtils, System.Classes, System.Types,
   System.Generics.Collections, Vcl.Controls, Vcl.Forms, Vcl.ExtCtrls, Vcl.StdCtrls,
-  Vcl.Graphics, Vcl.Grids, uTema, uComponentes, uPaginaBase, uAtualizacao, uAvisoAtualizacao;
+  Vcl.Graphics, Vcl.Grids, uTema, uComponentes, uPaginaBase, uAtualizacao, uAvisoAtualizacao,
+  uCobranca, uAvisoPagamento;
 
 type
   TFrmPrincipal = class(TForm)
@@ -22,7 +23,13 @@ type
     FProximoTopo: Integer;
     FAviso: TAvisoAtualizacao;
     FTimerAtualizacao: TTimer;
+    FAvisoPagamento: TAvisoPagamento;
+    FTimerCobrancas: TTimer;
     procedure TimerAtualizacaoTimer(Sender: TObject);
+    procedure TimerCobrancasTimer(Sender: TObject);
+    procedure MostrarPagamentos(const Recebidos: TPagamentosRecebidos);
+    procedure AbrirDocumentoPago(ADocId: Integer);
+    procedure PosicionarAvisos;
     procedure MontarMenu;
     procedure AddSecao(const Titulo: string);
     procedure AddItem(const Chave, Titulo, Icone: string);
@@ -89,6 +96,12 @@ begin
   FTimerAtualizacao.Interval := 4000;
   FTimerAtualizacao.OnTimer := TimerAtualizacaoTimer;
   FTimerAtualizacao.Enabled := True;
+
+  // Baixa automática do Pix: confere as cobranças pendentes logo após abrir e a cada minuto
+  FTimerCobrancas := TTimer.Create(Self);
+  FTimerCobrancas.Interval := 6000;
+  FTimerCobrancas.OnTimer := TimerCobrancasTimer;
+  FTimerCobrancas.Enabled := True;
 end;
 
 { Ícone do app (barra de tarefas / Alt+Tab) desenhado a partir do logotipo:
@@ -296,8 +309,56 @@ begin
   end;
   P.Atualizar;
   AtualizarContadores;
+  PosicionarAvisos;
+end;
+
+procedure TFrmPrincipal.PosicionarAvisos;
+begin
   if (FAviso <> nil) and FAviso.Visible then
     FAviso.BringToFront;
+  if (FAvisoPagamento <> nil) and FAvisoPagamento.Visible then
+    FAvisoPagamento.Reposicionar(FAviso);
+end;
+
+procedure TFrmPrincipal.TimerCobrancasTimer(Sender: TObject);
+begin
+  FTimerCobrancas.Interval := 60000;
+  // Com uma janela aberta (ex.: editando o pedido) espera: a baixa não pode
+  // atropelar o valor recebido que está na tela
+  if not Enabled then
+    Exit;
+  ConferirCobrancas(MostrarPagamentos);
+end;
+
+procedure TFrmPrincipal.MostrarPagamentos(const Recebidos: TPagamentosRecebidos);
+var
+  P: TPagina;
+begin
+  if Length(Recebidos) = 0 then
+    Exit;
+  if FAvisoPagamento = nil then
+  begin
+    FAvisoPagamento := TAvisoPagamento.Create(FConteudo);
+    FAvisoPagamento.Parent := FConteudo;
+    FAvisoPagamento.AoAbrir := AbrirDocumentoPago;
+  end;
+  FAvisoPagamento.Adicionar(Recebidos);
+  FAvisoPagamento.Reposicionar(FAviso);
+  MessageBeep(MB_ICONASTERISK);
+  if Enabled and FPaginas.TryGetValue(FAtual, P) then
+    P.Atualizar;
+  AtualizarContadores;
+end;
+
+procedure TFrmPrincipal.AbrirDocumentoPago(ADocId: Integer);
+var
+  Tipo: string;
+begin
+  Tipo := VStr(Banco.Escalar('SELECT tipo FROM documento WHERE id = :id', [ADocId]));
+  if Tipo = '' then
+    Exit;
+  TDlgDocumento.Executar(ADocId, Tipo);
+  AbrirPagina(FAtual);
 end;
 
 procedure TFrmPrincipal.TimerAtualizacaoTimer(Sender: TObject);
@@ -322,6 +383,7 @@ begin
     Exit;
   end;
   FAviso := TAvisoAtualizacao.Mostrar(FConteudo, AInfo);
+  PosicionarAvisos;
 end;
 
 procedure TFrmPrincipal.AtualizarContadores;

@@ -234,7 +234,11 @@ end;
 procedure TPagDocumentos.BtPixClick(Sender: TObject);
 begin
   if FGrade.IdSelecionado > 0 then
-    TDlgPix.Executar(CarregarDocumento(FGrade.IdSelecionado))
+  begin
+    // Com baixa automática o pagamento pode ter chegado com a janela aberta
+    if TDlgPix.Executar(CarregarDocumento(FGrade.IdSelecionado)) then
+      Atualizar;
+  end
   else
     MsgInfo('Selecione um documento.');
 end;

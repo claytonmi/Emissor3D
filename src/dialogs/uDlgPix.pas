@@ -1,14 +1,16 @@
 ﻿unit uDlgPix;
 
 { Cobrança via Pix: QR Code com valor + código "copia e cola" para
-  mostrar ao cliente na tela ou colar no WhatsApp. }
+  mostrar ao cliente na tela ou colar no WhatsApp.
+  Com a baixa automática (Mercado Pago), a janela confere o pagamento a cada
+  poucos segundos e avisa quando ele chega. }
 
 interface
 
 uses
   Winapi.Windows, System.SysUtils, System.Classes, System.Math, Vcl.Controls,
   Vcl.StdCtrls, Vcl.ExtCtrls, Vcl.Forms, Vcl.Graphics, Vcl.Clipbrd,
-  uTema, uComponentes, uDlgBase, uServicos, uRecebimento, uQRCode;
+  uTema, uComponentes, uDlgBase, uServicos, uRecebimento, uQRCode, uCobranca;
 
 type
   TDlgPix = class(TDlgBase)
@@ -16,25 +18,32 @@ type
     FDoc: TDocumento;
     FRec: TRecebimento;
     FMatriz: TQRMatriz;
-    FCodigo: string;
+    FPix: TPixGerado;
     FValorSugerido: Double;
+    FPago: Boolean;
     FQR: TPaintBox;
     EdValor: TEditModerno;
     MmCodigo: TMemo;
-    LbDescricao, LbChave, LbAviso: TLabel;
+    LbDescricao, LbChave, LbAviso, LbStatus: TLabel;
+    PnStatus: TCard;
     BtSaldo, BtEntrada: TBotao;
+    FTimerGerar, FTimerConferir: TTimer;
     procedure Montar;
     procedure Gerar;
+    procedure MostrarSituacao;
     procedure ValorChange(Sender: TObject);
     procedure QRPaint(Sender: TObject);
     procedure BtSaldoClick(Sender: TObject);
     procedure BtEntradaClick(Sender: TObject);
+    procedure TimerGerarTimer(Sender: TObject);
+    procedure TimerConferirTimer(Sender: TObject);
   protected
     procedure Salvar; override;
   public
     constructor Create(AOwner: TComponent); override;
-    { AValor < 0: usa o valor sugerido (entrada ou saldo do documento) }
-    class procedure Executar(const ADoc: TDocumento; AValor: Double = -1);
+    { AValor < 0: usa o valor sugerido (entrada ou saldo do documento).
+      Retorna True se um pagamento foi confirmado enquanto a janela estava aberta. }
+    class function Executar(const ADoc: TDocumento; AValor: Double = -1): Boolean;
   end;
 
 implementation
@@ -42,25 +51,30 @@ implementation
 uses
   uUtil, uCalculo;
 
+var
+  // Janela aberta no momento; a resposta da consulta só mexe nela se ainda for esta
+  DlgAberto: TDlgPix;
+
 constructor TDlgPix.Create(AOwner: TComponent);
 begin
   inherited;
-  DefinirTamanho(760, 500);
+  DefinirTamanho(760, 560);
 end;
 
-class procedure TDlgPix.Executar(const ADoc: TDocumento; AValor: Double);
+class function TDlgPix.Executar(const ADoc: TDocumento; AValor: Double): Boolean;
 var
   D: TDlgPix;
   Desc: string;
 begin
+  Result := False;
   D := TDlgPix.Create(Application);
   try
     D.FDoc := ADoc;
     D.FRec := CarregarRecebimento;
-    if not D.FRec.PixConfigurado then
+    if not D.FRec.PixDisponivel then
     begin
-      MsgAviso('Cadastre e ative sua chave Pix em Configurações › Recebimentos ' +
-        'para gerar o QR Code de cobrança.');
+      MsgAviso('Cadastre e ative sua chave Pix (ou conecte o Mercado Pago) em ' +
+        'Configurações › Recebimentos para gerar o QR Code de cobrança.');
       Exit;
     end;
     D.FValorSugerido := ValorACobrar(ADoc, D.FRec, Desc);
@@ -75,9 +89,13 @@ begin
       D.EdValor.Valor := D.FValorSugerido;
       D.LbDescricao.Caption := Desc;
     end;
+    D.FTimerGerar.Enabled := False;
     D.Gerar;
+    DlgAberto := D;
     D.ShowModal;
+    Result := D.FPago;
   finally
+    DlgAberto := nil;
     D.Free;
   end;
 end;
@@ -132,24 +150,127 @@ begin
   MmCodigo.Font.Name := 'Consolas';
   MmCodigo.Font.Size := 9;
 
-  LbChave := NovoRotulo(FCorpo, 352, 276, '', 9, COR_TEXTO_SUAVE);
-  LbChave.Caption := 'Chave: ' + FRec.ChavePixNormalizada + '  ·  ' + FRec.PixNome;
-  LbAviso := NovoRotulo(FCorpo, 352, 298, 'Confira o valor e o recebedor no app do banco antes de confirmar.', 9,
+  LbChave := NovoRotulo(FCorpo, 352, 270, '', 9, COR_TEXTO_SUAVE);
+  LbChave.AutoSize := False;
+  LbChave.SetBounds(S(352), S(270), S(380), S(18));
+  LbChave.EllipsisPosition := epEndEllipsis;
+  LbAviso := NovoRotulo(FCorpo, 352, 290, 'Confira o valor e o recebedor no app do banco antes de confirmar.', 9,
     COR_TEXTO_FRACO);
+
+  // Situação da cobrança (baixa automática ou manual)
+  PnStatus := NovoCard(FCorpo, 28, 330, 704, 52);
+  PnStatus.CorBorda := PnStatus.CorFundo;
+  LbStatus := NovoRotulo(PnStatus, 16, 0, '', 9, COR_TEXTO, True);
+  LbStatus.AutoSize := False;
+  LbStatus.WordWrap := True;
+  LbStatus.Layout := tlCenter;
+  LbStatus.SetBounds(S(16), 0, S(672), S(52));
+
+  FTimerGerar := TTimer.Create(Self);
+  FTimerGerar.Enabled := False;
+  FTimerGerar.Interval := 900;
+  FTimerGerar.OnTimer := TimerGerarTimer;
+  FTimerConferir := TTimer.Create(Self);
+  FTimerConferir.Enabled := False;
+  FTimerConferir.Interval := 5000;
+  FTimerConferir.OnTimer := TimerConferirTimer;
 end;
 
 procedure TDlgPix.Gerar;
 begin
-  FCodigo := PixDoDocumento(FDoc, FRec, Arredondar2(EdValor.Valor));
-  FMatriz := GerarQRCode(FCodigo);
-  MmCodigo.Text := FCodigo;
+  FTimerGerar.Enabled := False;
+  Screen.Cursor := crHourGlass;
+  try
+    FPix := GerarPix(FDoc, FRec, Arredondar2(EdValor.Valor));
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  FMatriz := nil;
+  if FPix.Codigo <> '' then
+    FMatriz := GerarQRCode(FPix.Codigo);
+  MmCodigo.Text := FPix.Codigo;
   FQR.Invalidate;
+  if FPix.Automatico then
+    LbChave.Caption := 'Recebedor: sua conta Mercado Pago' + IfThenStr(FRec.MpConta <> '', ' · ' + FRec.MpConta, '')
+  else if FRec.PixConfigurado then
+    LbChave.Caption := 'Chave: ' + FRec.ChavePixNormalizada + '  ·  ' + FRec.PixNome
+  else
+    LbChave.Caption := '';
+  FTimerConferir.Enabled := FPix.Automatico and not FPago;
+  MostrarSituacao;
+end;
+
+procedure TDlgPix.MostrarSituacao;
+
+  procedure Pintar(Fundo, Texto: TColor; const Msg: string);
+  begin
+    PnStatus.CorFundo := Fundo;
+    PnStatus.CorBorda := Fundo;
+    PnStatus.Invalidate;
+    LbStatus.Font.Color := Texto;
+    LbStatus.Caption := Msg;
+  end;
+
+begin
+  if FPago then
+    Pintar(COR_SUCESSO_SUAVE, COR_SUCESSO, '✓  Pagamento recebido! O valor já foi lançado no ' +
+      IfThenStr(FDoc.Tipo = TIPO_PEDIDO, 'pedido.', 'documento.'))
+  else if FPix.Automatico then
+    Pintar(COR_INFO_SUAVE, COR_INFO, 'Aguardando o pagamento...  Quando o cliente pagar, a baixa é feita ' +
+      'sozinha (pode deixar esta janela aberta ou fechar).')
+  else if FPix.Falha <> '' then
+    Pintar(COR_ALERTA_SUAVE, COR_ALERTA, 'Mercado Pago indisponível: ' + FPix.Falha +
+      ' Este Pix é da sua chave: confira no banco e lance o valor recebido.')
+  else if FPix.Codigo = '' then
+    Pintar(COR_PERIGO_SUAVE, COR_PERIGO, 'Não foi possível gerar o Pix. Confira Configurações › Recebimentos.')
+  else
+    Pintar(COR_NEUTRO_SUAVE, COR_TEXTO_SUAVE, 'Baixa manual: quando o dinheiro cair no seu banco, lance o valor ' +
+      'recebido no pedido. Para baixa automática, conecte o Mercado Pago em Configurações › Recebimentos.');
+end;
+
+procedure TDlgPix.TimerConferirTimer(Sender: TObject);
+var
+  Id: Integer;
+  Eu: TDlgPix;
+begin
+  Id := FPix.CobrancaId;
+  if Id = 0 then
+    Exit;
+  FTimerConferir.Enabled := False;
+  Eu := Self;
+  ConferirCobrancas(
+    procedure(const Recebidos: TPagamentosRecebidos)
+    begin
+      // A janela pode ter sido fechada enquanto a consulta estava em andamento
+      if (DlgAberto <> Eu) or (Eu.FPix.CobrancaId <> Id) then
+        Exit;
+      if SituacaoCobranca(Id) = 'pago' then
+      begin
+        FPago := True;
+        MostrarSituacao;
+      end
+      else
+        FTimerConferir.Enabled := FPix.Automatico and (SituacaoCobranca(Id) = 'pendente');
+    end, Id);
 end;
 
 procedure TDlgPix.ValorChange(Sender: TObject);
 begin
   if EdValor.Focused then
     LbDescricao.Caption := 'Valor informado';
+  // No Mercado Pago cada valor vira uma cobrança: espera parar de digitar
+  if FRec.PixAutomatico and (FDoc.Id > 0) then
+  begin
+    FTimerConferir.Enabled := False;
+    FTimerGerar.Enabled := False;
+    FTimerGerar.Enabled := True;
+  end
+  else
+    Gerar;
+end;
+
+procedure TDlgPix.TimerGerarTimer(Sender: TObject);
+begin
   Gerar;
 end;
 
@@ -192,7 +313,9 @@ end;
 
 procedure TDlgPix.Salvar;
 begin
-  Clipboard.AsText := FCodigo;
+  if FPix.Codigo = '' then
+    Exit;
+  Clipboard.AsText := FPix.Codigo;
   MsgInfo('Código Pix copiado. Cole no WhatsApp ou envie ao cliente (Ctrl+V).');
 end;
 

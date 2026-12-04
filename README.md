@@ -27,10 +27,20 @@ Para testar com outro servidor, defina a variável de ambiente `EMISSOR3D_URL_AT
 - **Cadastros** – clientes (com histórico de compras), produtos (preço sugerido sempre atualizado), materiais (preço/kg, estoque) e impressoras (potência, valor, vida útil, manutenção → custo/hora).
 - **Recebimentos** – Pix (chave, recebedor, cidade), transferência bancária, cartão de crédito (taxa, parcelas, link de pagamento), débito, dinheiro, boleto (emissor, custo, vencimento, multa/juros, instruções, link) e percentual de entrada.
 - **Cobrança via Pix** – QR Code Pix com valor (BR Code padrão Banco Central) e código "copia e cola" no PDF, na mensagem de WhatsApp, no botão *Cobrar Pix* do pedido e na ação *Pix* das listas. Transferência e demais formas aceitas aparecem no bloco "Como pagar" do documento.
+- **Baixa automática do Pix (opcional)** – com o Mercado Pago conectado, o QR Code é gerado na conta do usuário e o pedido é marcado como pago sozinho quando o cliente paga. Sem o Mercado Pago, o Pix usa a chave do usuário (grátis) e o recebimento é lançado à mão.
 - **Taxas no lucro** – a taxa da forma de pagamento (cartão, boleto) é descontada do lucro estimado do pedido.
 - **Configurações** – abas *Precificação e documentos*, *Empresa*, *Recebimentos* e *Dados e backup*.
 
 Atalhos: **F2** novo orçamento · **F3** novo pedido · **F4** calculadora · **F5** atualizar.
+
+### Baixa automática do Pix (Mercado Pago)
+
+Em *Configurações › Recebimentos › Confirmação dos pagamentos Pix* o usuário escolhe:
+
+- **Manual (padrão, grátis)** – o QR Code usa a chave Pix cadastrada; quem confere o pagamento é o próprio usuário, no app do banco.
+- **Automático: Mercado Pago** – o usuário cola o *Access Token de produção* da sua aplicação no painel de desenvolvedor do Mercado Pago (a conta precisa ter chave Pix cadastrada). Cada cobrança vira um pagamento Pix no Mercado Pago (`POST /v1/payments`, com chave de idempotência), guardado na tabela `cobranca`. O Emissor3D consulta as cobranças pendentes a cada minuto em segundo plano (e a cada 5 s com a janela do Pix aberta); quando o pagamento é aprovado, soma o valor no pedido uma única vez e mostra o aviso "Pagamento recebido". A taxa do Mercado Pago (padrão 0,99%) entra no lucro estimado.
+
+O token fica protegido pelo Windows (DPAPI): só o mesmo usuário, no mesmo computador, consegue lê-lo. Se o Mercado Pago falhar, o documento cai para o Pix com a chave e o usuário é avisado. Para testar com um servidor simulado, defina `EMISSOR3D_MP_API` com o endereço dele.
 
 ### Boleto
 
@@ -51,7 +61,8 @@ Opcionalmente o preço é arredondado para cima em múltiplos de R$ 0,50, e cada
 
 ```text
 src/
-  core/      regras de negócio: banco (FireDAC/SQLite), cálculo, serviços, documento HTML, Pix (BR Code) e QR Code
+  core/      regras de negócio: banco (FireDAC/SQLite), cálculo, serviços, documento HTML, Pix (BR Code), QR Code,
+             Mercado Pago (uMercadoPago) e cobranças com baixa automática (uCobranca)
   ui/        tema (cores, ícones, desenho GDI+) e componentes modernos (cards, botões, grade, inputs)
   dialogs/   janelas de cadastro, item e orçamento/pedido
   pages/     páginas do menu lateral (painel, calculadora, listas, configurações)
@@ -74,7 +85,7 @@ Toda a interface é construída em código (sem DFMs), com escala por DPI.
 
 ## Banco de dados
 
-O banco SQLite fica em `%LOCALAPPDATA%\DBEmissor3D\banco.db` e é criado automaticamente. Bancos da versão anterior (v0.1) são migrados automaticamente para o esquema atual (versão 3), preservando clientes, produtos, pedidos e dados da empresa.
+O banco SQLite fica em `%LOCALAPPDATA%\DBEmissor3D\banco.db` e é criado automaticamente. Bancos da versão anterior (v0.1) são migrados automaticamente para o esquema atual (versão 4), preservando clientes, produtos, pedidos e dados da empresa.
 
 ## Compilação
 

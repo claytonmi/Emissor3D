@@ -42,7 +42,17 @@ type
     BoletoMulta, BoletoJuros: Double;
     BoletoInstrucoes, BoletoLink: string;
     SinalPct: Double;
+    // Baixa automática do Pix pelo Mercado Pago (opcional)
+    MpAtivo: Boolean;
+    MpToken: string;
+    MpConta: string;
+    MpTaxa: Double;
+    { Pix com a chave cadastrada (QR estático, baixa manual) }
     function PixConfigurado: Boolean;
+    { Pix gerado pelo Mercado Pago, com baixa automática }
+    function PixAutomatico: Boolean;
+    { Há alguma forma de gerar o Pix (chave ou Mercado Pago) }
+    function PixDisponivel: Boolean;
     function ChavePixNormalizada: string;
     function TransferenciaConfigurada: Boolean;
     function TaxaPara(const Forma: string; Valor: Double): Double;
@@ -61,7 +71,7 @@ function PixDoDocumento(const D: TDocumento; const R: TRecebimento; Valor: Doubl
 implementation
 
 uses
-  System.SysUtils, System.Math, Data.DB, FireDAC.Comp.Client, uUtil, uBanco, uCalculo, uPix;
+  System.SysUtils, System.Math, Data.DB, FireDAC.Comp.Client, uUtil, uBanco, uCalculo, uPix, uMercadoPago;
 
 function Juntar(const Partes: array of string; const Sep: string): string;
 var
@@ -91,6 +101,16 @@ begin
   Result := PixAtivo and ValidarChavePix(PixTipo, PixChave, Erro);
 end;
 
+function TRecebimento.PixAutomatico: Boolean;
+begin
+  Result := PixAtivo and MpAtivo and (Trim(MpToken) <> '');
+end;
+
+function TRecebimento.PixDisponivel: Boolean;
+begin
+  Result := PixConfigurado or PixAutomatico;
+end;
+
 function TRecebimento.TransferenciaConfigurada: Boolean;
 begin
   Result := TedAtivo and (Trim(TedBanco) <> '') and (Trim(TedConta) <> '');
@@ -104,6 +124,8 @@ begin
     Result := Valor * DebitoTaxa / 100
   else if Forma = FORMA_BOLETO then
     Result := BoletoTaxa
+  else if (Forma = FORMA_PIX) and PixAutomatico then
+    Result := Valor * MpTaxa / 100
   else
     Result := 0;
   Result := Arredondar2(Result);
@@ -114,7 +136,7 @@ var
   L: TArray<string>;
 begin
   L := [];
-  if PixConfigurado then L := L + ['Pix'];
+  if PixDisponivel then L := L + ['Pix'];
   if CreditoAtivo then
   begin
     if CreditoParcelas > 1 then
@@ -148,6 +170,7 @@ begin
   Result.CreditoParcelas := 1;
   Result.CreditoSemJuros := 1;
   Result.BoletoVencimento := 3;
+  Result.MpTaxa := MP_TAXA_PADRAO;
   Q := Banco.Abrir('SELECT * FROM recebimento WHERE id = 1');
   try
     if Q.IsEmpty then
@@ -186,6 +209,10 @@ begin
     Result.BoletoInstrucoes := VStr(Q.FieldByName('boleto_instrucoes').Value);
     Result.BoletoLink := VStr(Q.FieldByName('boleto_link').Value);
     Result.SinalPct := VNum(Q.FieldByName('sinal_pct').Value);
+    Result.MpAtivo := VInt(Q.FieldByName('mp_ativo').Value) = 1;
+    Result.MpToken := DesprotegerTexto(VStr(Q.FieldByName('mp_token').Value));
+    Result.MpConta := VStr(Q.FieldByName('mp_conta').Value);
+    Result.MpTaxa := VNum(Q.FieldByName('mp_taxa').Value);
   finally
     Q.Free;
   end;
@@ -209,6 +236,8 @@ begin
      Ord(R.BoletoAtivo), R.BoletoProvedor, R.BoletoTaxa, R.BoletoVencimento, R.BoletoMulta,
      R.BoletoJuros, R.BoletoInstrucoes, Trim(R.BoletoLink),
      R.SinalPct]);
+  Banco.Exec('UPDATE recebimento SET mp_ativo = :a, mp_token = :b, mp_conta = :c, mp_taxa = :d WHERE id = 1',
+    [Ord(R.MpAtivo), ProtegerTexto(Trim(R.MpToken)), Trim(R.MpConta), R.MpTaxa]);
   // Mantém a coluna antiga em sincronia (versões anteriores liam daqui)
   Banco.Exec('UPDATE empresa SET chave_pix = :c WHERE id = 1', [Trim(R.PixChave)]);
 end;

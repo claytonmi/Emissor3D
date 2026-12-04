@@ -545,11 +545,14 @@ begin
   Ped.DataEmissao := Date;
   Ped.DataValidade := 0;
   Ped.DataEntrega := Date + C.PrazoDias;
-  Ped.ValorPago := 0;
+  // A entrada paga no orçamento (ex.: Pix) continua valendo no pedido
+  Ped.ValorPago := Orc.ValorPago;
   Ped.OrigemId := Orc.Id;
   for I := 0 to High(Ped.Itens) do
     Ped.Itens[I].Id := 0;
   SalvarDocumento(Ped);
+  // Cobranças Pix ainda em aberto passam a dar baixa no pedido
+  Banco.Exec('UPDATE cobranca SET documento_id = :p WHERE documento_id = :o', [Ped.Id, Orc.Id]);
   Banco.Exec('UPDATE documento SET status = :s WHERE id = :id', [STATUS_ORCAMENTO[5], Orc.Id]);
   Result := Ped.Id;
 end;

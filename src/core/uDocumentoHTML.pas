@@ -10,12 +10,26 @@ procedure AbrirDocumento(ADocId: Integer);
 function TextoWhatsApp(ADocId: Integer): string;
 procedure EnviarWhatsApp(ADocId: Integer);
 
+var
+  { Motivo da última vez em que o Pix do Mercado Pago não pôde ser gerado
+    e o documento saiu com o Pix da chave (sem baixa automática) }
+  UltimaFalhaPix: string;
+
 implementation
 
 uses
   System.SysUtils, System.Classes, System.IOUtils, System.NetEncoding, System.Math, System.StrUtils,
-  Vcl.Clipbrd, Data.DB, FireDAC.Comp.Client, uUtil, uBanco, uServicos, uCalculo,
-  uRecebimento, uPix, uQRCode;
+  Vcl.Clipbrd, Vcl.Forms, Vcl.Controls, Data.DB, FireDAC.Comp.Client, uUtil, uBanco, uServicos, uCalculo,
+  uRecebimento, uPix, uQRCode, uCobranca;
+
+procedure AvisarFalhaPix;
+begin
+  if UltimaFalhaPix <> '' then
+    MsgAviso('Não foi possível gerar o Pix pelo Mercado Pago:' + sLineBreak + UltimaFalhaPix + sLineBreak +
+      sLineBreak + 'O documento saiu com o Pix da sua chave. Este pagamento não terá baixa ' +
+      'automática: confira no banco e lance o valor recebido no pedido.');
+  UltimaFalhaPix := '';
+end;
 
 type
   TEmpresa = record
@@ -195,7 +209,8 @@ function HtmlPagamento(const D: TDocumento; const R: TRecebimento): string;
 var
   SB: TStringBuilder;
   Valor: Double;
-  Desc, Forma, Pix, Aceitas: string;
+  Desc, Forma, Aceitas: string;
+  Pix: TPixGerado;
   TemPix: Boolean;
 begin
   Result := '';
@@ -203,31 +218,40 @@ begin
     Exit;
   Valor := ValorACobrar(D, R, Desc);
   Forma := D.FormaPagamento;
-  TemPix := (Forma = FORMA_PIX) and R.PixConfigurado;
+  TemPix := False;
+  if (Forma = FORMA_PIX) and R.PixDisponivel then
+  begin
+    Pix := GerarPix(D, R, Valor);
+    TemPix := Pix.Codigo <> '';
+    if Pix.Falha <> '' then
+      UltimaFalhaPix := Pix.Falha;
+  end;
   Aceitas := R.FormasAceitas;
 
   SB := TStringBuilder.Create;
   try
     SB.Append('<div class="pay">');
     if TemPix and R.PixQRCode then
-    begin
-      Pix := PixDoDocumento(D, R, Valor);
-      SB.Append('<div class="qr">' + QRCodeSVG(GerarQRCode(Pix), 2) + '</div>');
-    end;
+      SB.Append('<div class="qr">' + QRCodeSVG(GerarQRCode(Pix.Codigo), 2) + '</div>');
     SB.Append('<div class="det"><h3>Como pagar</h3>');
     SB.Append('<div class="muted small">' + H(Desc) + '</div><div class="valor">' + FmtMoeda(Valor) + '</div>');
 
     if TemPix then
     begin
-      if Pix = '' then
-        Pix := PixDoDocumento(D, R, Valor);
-      SB.Append('<div class="lin" style="margin-top:6px"><b>Pix</b> · chave (' + H(R.PixTipo) + '): <b>' +
-        H(R.ChavePixNormalizada) + '</b></div>');
-      if R.PixNome <> '' then
-        SB.Append('<div class="lin muted small">Favorecido: ' + H(R.PixNome) + '</div>');
+      if Pix.Automatico then
+        // Pix do Mercado Pago: o cliente paga pelo QR/código, sem digitar chave
+        SB.Append('<div class="lin" style="margin-top:6px"><b>Pix</b> · pagamento confirmado ' +
+          'automaticamente</div>')
+      else
+      begin
+        SB.Append('<div class="lin" style="margin-top:6px"><b>Pix</b> · chave (' + H(R.PixTipo) + '): <b>' +
+          H(R.ChavePixNormalizada) + '</b></div>');
+        if R.PixNome <> '' then
+          SB.Append('<div class="lin muted small">Favorecido: ' + H(R.PixNome) + '</div>');
+      end;
       SB.Append('<div class="muted small" style="margin-top:6px">Pix copia e cola' +
         IfThen(R.PixQRCode, ' (ou aponte a câmera do app do banco para o QR Code)', '') + ':</div>');
-      SB.Append('<div class="code">' + H(Pix) + '</div>');
+      SB.Append('<div class="code">' + H(Pix.Codigo) + '</div>');
     end
     else if (Forma = FORMA_TRANSFERENCIA) and R.TransferenciaConfigurada then
     begin
@@ -277,6 +301,7 @@ procedure LinhasPagamento(L: TStrings; const D: TDocumento; const R: TRecebiment
 var
   Valor: Double;
   Desc, Forma: string;
+  Pix: TPixGerado;
 begin
   if D.Total - D.ValorPago <= 0.005 then
     Exit;
@@ -286,16 +311,30 @@ begin
     L.Add(Format('Entrada de %s (%s) para iniciar a produção; restante na entrega.',
       [FmtPct(R.SinalPct), FmtMoeda(Valor)]));
 
-  if (Forma = FORMA_PIX) and R.PixConfigurado then
+  Pix := Default(TPixGerado);
+  if (Forma = FORMA_PIX) and R.PixDisponivel then
+  begin
+    Pix := GerarPix(D, R, Valor);
+    if Pix.Falha <> '' then
+      UltimaFalhaPix := Pix.Falha;
+  end;
+
+  if Pix.Codigo <> '' then
   begin
     L.Add('');
     L.Add('*Pague com Pix* — ' + FmtMoeda(Valor));
-    L.Add('Chave (' + R.PixTipo + '): ' + R.ChavePixNormalizada);
-    if R.PixNome <> '' then
-      L.Add('Favorecido: ' + R.PixNome);
+    if Pix.Automatico then
+      L.Add('Copie o código abaixo e cole no app do seu banco (Pix › Copia e cola). ' +
+        'A confirmação chega para mim automaticamente.')
+    else
+    begin
+      L.Add('Chave (' + R.PixTipo + '): ' + R.ChavePixNormalizada);
+      if R.PixNome <> '' then
+        L.Add('Favorecido: ' + R.PixNome);
+    end;
     L.Add('');
     L.Add('Pix copia e cola:');
-    L.Add(PixDoDocumento(D, R, Valor));
+    L.Add(Pix.Codigo);
   end
   else if (Forma = FORMA_TRANSFERENCIA) and R.TransferenciaConfigurada then
   begin
@@ -449,8 +488,19 @@ begin
 end;
 
 procedure AbrirDocumento(ADocId: Integer);
+var
+  Arq: string;
 begin
-  AbrirArquivo(GerarDocumentoHTML(ADocId));
+  UltimaFalhaPix := '';
+  // Com Mercado Pago a cobrança é criada na internet: pode levar um instante
+  Screen.Cursor := crHourGlass;
+  try
+    Arq := GerarDocumentoHTML(ADocId);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  AbrirArquivo(Arq);
+  AvisarFalhaPix;
 end;
 
 function TextoWhatsApp(ADocId: Integer): string;
@@ -527,7 +577,14 @@ var
   Texto, Fone: string;
   D: TDocumento;
 begin
-  Texto := TextoWhatsApp(ADocId);
+  UltimaFalhaPix := '';
+  Screen.Cursor := crHourGlass;
+  try
+    Texto := TextoWhatsApp(ADocId);
+  finally
+    Screen.Cursor := crDefault;
+  end;
+  AvisarFalhaPix;
   Clipboard.AsText := Texto;
   D := CarregarDocumento(ADocId);
   Fone := SomenteDigitos(VStr(Banco.Escalar('SELECT telefone FROM cliente WHERE id = :id', [D.ClienteId])));

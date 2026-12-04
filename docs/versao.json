@@ -1,12 +1,12 @@
 {
-    "versao":  "2.2",
+    "versao":  "2.3",
     "data":  "2026-12-04",
-    "url":  "https://claytonmi.github.io/Emissor3D/download/Emissor3D-Setup-2.2.exe",
-    "sha256":  "437428d5ae53ac7481d7a64f0c3e73670fefeb86b32e4a9dce34d3c37f271fbb",
-    "tamanho":  4142163,
+    "url":  "https://claytonmi.github.io/Emissor3D/download/Emissor3D-Setup-2.3.exe",
+    "sha256":  "30a7236ac28bae8341db6d743538ddace3b5fbc7580385b89891e81bc5418942",
+    "tamanho":  4153807,
     "novidades":  [
-                      "Atualização automática: o sistema avisa e instala novas versões sozinho",
-                      "Instalador com atalho no menu Iniciar e na área de trabalho",
-                      "Correção no texto do diálogo de Pix"
+                      "Baixa automática do Pix com Mercado Pago (opcional)",
+                      "Aviso quando um pagamento é recebido",
+                      "Pix manual com sua chave continua grátis"
                   ]
 }

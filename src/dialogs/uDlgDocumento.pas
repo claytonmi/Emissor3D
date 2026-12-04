@@ -538,9 +538,24 @@ begin
 end;
 
 procedure TDlgDocumento.BtPixClick(Sender: TObject);
+var
+  Mod_: Boolean;
 begin
-  if GarantirSalvo then
-    TDlgPix.Executar(FDoc);
+  if not GarantirSalvo then
+    Exit;
+  TDlgPix.Executar(FDoc);
+  // A baixa automática pode ter lançado um pagamento enquanto a janela do Pix estava aberta
+  FDoc.ValorPago := VNum(Banco.Escalar('SELECT valor_pago FROM documento WHERE id = :id', [FDoc.Id]));
+  Mod_ := FModificado;
+  FCarregando := True;
+  try
+    if EdRecebido <> nil then
+      EdRecebido.Valor := FDoc.ValorPago;
+  finally
+    FCarregando := False;
+  end;
+  AtualizarTotais;
+  FModificado := Mod_;
 end;
 
 procedure TDlgDocumento.BtConverterClick(Sender: TObject);

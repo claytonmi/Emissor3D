@@ -16,8 +16,8 @@ uses
   FireDAC.DatS, FireDAC.DApt.Intf, FireDAC.Comp.DataSet;
 
 const
-  VERSAO_BANCO = 3;
-  VERSAO_SISTEMA = '2.2';
+  VERSAO_BANCO = 4;
+  VERSAO_SISTEMA = '2.3';
 
 type
   TConfig = record
@@ -252,6 +252,23 @@ begin
   Exec('INSERT OR IGNORE INTO recebimento (id, pix_chave, pix_nome, pix_cidade, ted_titular, ted_documento) ' +
     'SELECT 1, chave_pix, COALESCE(NULLIF(razao_social, ''''), nome_fantasia), cidade, ' +
     'COALESCE(NULLIF(razao_social, ''''), nome_fantasia), cnpj FROM empresa WHERE id = 1');
+
+  // Versão 4: baixa automática do Pix pelo Mercado Pago
+  if not ColunaExiste('recebimento', 'mp_ativo') then
+  begin
+    Exec('ALTER TABLE recebimento ADD COLUMN mp_ativo INTEGER DEFAULT 0');
+    Exec('ALTER TABLE recebimento ADD COLUMN mp_token TEXT');
+    Exec('ALTER TABLE recebimento ADD COLUMN mp_conta TEXT');
+    Exec('ALTER TABLE recebimento ADD COLUMN mp_taxa REAL DEFAULT 0.99');
+  end;
+  Exec('CREATE TABLE IF NOT EXISTS cobranca (' +
+    'id INTEGER PRIMARY KEY AUTOINCREMENT, ' +
+    'documento_id INTEGER NOT NULL REFERENCES documento(id) ON DELETE CASCADE, ' +
+    'provedor TEXT NOT NULL, externo_id TEXT NOT NULL, valor REAL NOT NULL, ' +
+    'status TEXT NOT NULL DEFAULT ''pendente'', qr_code TEXT, ' +
+    'criado_em TEXT, expira_em TEXT, pago_em TEXT, valor_pago REAL DEFAULT 0)');
+  Exec('CREATE INDEX IF NOT EXISTS ix_cobranca_documento ON cobranca(documento_id)');
+  Exec('CREATE INDEX IF NOT EXISTS ix_cobranca_status ON cobranca(status)');
 end;
 
 procedure TBanco.InserirDadosIniciais;

@@ -294,7 +294,7 @@ begin
   MontarBaixaPix(A, 412);
 
   // Cartões
-  C := NovoCard(A, 0, 850, 500, 470);
+  C := NovoCard(A, 0, 902, 500, 470);
   NovoRotulo(C, 24, 20, 'Cartões', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'A taxa da maquininha é descontada do lucro estimado do pedido.', 9, COR_TEXTO_SUAVE);
   CkCredito := NovaCheck(C, 24, 76, 450, 'Aceitar cartão de crédito');
@@ -310,7 +310,7 @@ begin
   NovoRotulo(C, 24, 408, 'forma escolhida for "Cartão de crédito".', 9, COR_TEXTO_FRACO);
 
   // Boleto
-  C := NovoCard(A, 520, 850, 500, 470);
+  C := NovoCard(A, 520, 902, 500, 470);
   NovoRotulo(C, 24, 20, 'Boleto', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'Emitido pelo seu banco ou intermediador e enviado ao cliente.', 9, COR_TEXTO_SUAVE);
   CkBoleto := NovaCheck(C, 24, 76, 450, 'Aceitar boleto');
@@ -329,14 +329,14 @@ begin
   NovoRotulo(C, 24, 432, 'é preciso contrato e chave de API do intermediador.', 9, COR_TEXTO_FRACO);
 
   // Condições gerais
-  C := NovoCard(A, 0, 1340, 1020, 156);
+  C := NovoCard(A, 0, 1392, 1020, 156);
   NovoRotulo(C, 24, 20, 'Condições de pagamento', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'Com entrada definida, o PDF, o WhatsApp e o Pix cobram primeiro a entrada; o restante fica para a entrega.',
     9, COR_TEXTO_SUAVE);
   EdSinal := NovoEdit(C, 24, 76, 200, 'Entrada para iniciar a produção', True, '%');
   CkDinheiro := NovaCheck(C, 260, 104, 300, 'Aceitar dinheiro na entrega/retirada');
 
-  NovoPainel(A, alNone, COR_FUNDO).SetBounds(0, S(1496), S(10), S(24));
+  NovoPainel(A, alNone, COR_FUNDO).SetBounds(0, S(1548), S(10), S(24));
 end;
 
 function Paragrafo(AParent: TWinControl; X, Y, W, H: Integer; const Texto: string; Cor: TColor;
@@ -367,7 +367,7 @@ var
   C, Ajuda: TCard;
   B: TBotao;
 begin
-  C := NovoCard(A, 0, Y, 1020, 418);
+  C := NovoCard(A, 0, Y, 1020, 470);
   NovoRotulo(C, 24, 20, 'Confirmação dos pagamentos Pix', 12, COR_TEXTO, True);
   NovoRotulo(C, 24, 46, 'Escolha quem confere se o cliente pagou: você, no app do banco, ou o Emissor3D, ' +
     'sozinho, pelo Mercado Pago.', 9, COR_TEXTO_SUAVE);
@@ -391,20 +391,24 @@ begin
   LbMpConta.EllipsisPosition := epEndEllipsis;
 
   // Passo a passo para conectar
-  Ajuda := NovoCard(C, 520, 76, 476, 280);
+  // Rótulos do painel do Mercado Pago em 12/2026; ele muda de tempos em tempos, por isso os "se pedir"
+  Ajuda := NovoCard(C, 520, 76, 476, 350);
   Ajuda.CorFundo := COR_CABECALHO;
   NovoRotulo(Ajuda, 20, 16, 'Como conectar o Mercado Pago (uns 5 minutos)', 10, COR_TEXTO, True);
-  Paragrafo(Ajuda, 20, 44, 436, 36, '1.  Abra o painel de desenvolvedor do Mercado Pago (botão abaixo), entre com ' +
-    'sua conta e clique em "Criar aplicação".', COR_TEXTO_SUAVE);
-  Paragrafo(Ajuda, 20, 84, 436, 36, '2.  Na aplicação, abra "Credenciais de produção" e copie o Access Token ' +
-    '(começa com APP_USR-).', COR_TEXTO_SUAVE);
-  Paragrafo(Ajuda, 20, 124, 436, 36, '3.  Tenha uma chave Pix cadastrada na conta Mercado Pago (app › Pix › ' +
+  Paragrafo(Ajuda, 20, 44, 436, 52, '1.  Clique em "Abrir painel do Mercado Pago" (abaixo), entre com sua conta ' +
+    'e clique em "Criar aplicação" › "Criar no painel de integração" (não precisa usar a IA).', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 100, 436, 52, '2.  Escolha "Checkout Transparente". Em "Outros dados", deixe o tipo ' +
+    '"API de Orders", dê o nome Emissor3D, aceite os termos e clique em "Criar aplicação".', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 156, 436, 52, '3.  Na aplicação, abra "Credenciais", mude para "Produção" e, se pedir, ' +
+    'clique em "Ativar ambiente de produção" (informe o ramo e um site ou Instagram).', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 212, 436, 36, '4.  Ainda em "Produção" (o de Teste não recebe Pix de verdade), copie o ' +
+    '"Access Token", cole ao lado, clique em "Testar conexão" e salve.', COR_TEXTO_SUAVE);
+  Paragrafo(Ajuda, 20, 252, 436, 36, '5.  A conta precisa ter chave Pix cadastrada (app Mercado Pago › Pix › ' +
     'Minhas chaves).', COR_TEXTO_SUAVE);
-  Paragrafo(Ajuda, 20, 164, 436, 36, '4.  Cole o token ao lado, clique em "Testar conexão" e salve.', COR_TEXTO_SUAVE);
   B := NovoBotao(Ajuda, 'Abrir painel do Mercado Pago', ICO_ENVIAR, ebSecundario, BtMpPainelClick);
-  B.SetBounds(S(20), S(210), B.Width, S(38));
+  B.SetBounds(S(20), S(296), B.Width, S(38));
 
-  Paragrafo(C, 24, 394, 970, 18, 'O dinheiro cai na sua conta Mercado Pago. O Emissor3D só consulta se o Pix foi ' +
+  Paragrafo(C, 24, 442, 970, 18, 'O dinheiro cai na sua conta Mercado Pago. O Emissor3D só consulta se o Pix foi ' +
     'pago; o token fica guardado protegido neste computador.', COR_TEXTO_FRACO);
 end;
 

@@ -1,10 +1,13 @@
 {
-    "versao":  "2.3.2",
-    "data":  "2026-12-08",
-    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.3.2.exe",
-    "sha256":  "037d78aac4ef17d06136f8ca93b7ae58f5d5c80cd98c5b8897f3e123abff6f97",
-    "tamanho":  4288010,
+    "versao":  "2.4.0",
+    "data":  "2026-12-09",
+    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.4.0.exe",
+    "sha256":  "730eeedb73207b89c971a96646fc7a1228fe6765968bded32f4597db7bab5a27",
+    "tamanho":  4439650,
     "novidades":  [
-                      "Site e atualizações agora em emissor3d.pages.dev"
+                      "App do celular: pedidos e clientes no bolso (assinatura R$ 9,99)",
+                      "Na assinatura: seu logotipo, temas Claro e Escuro e foto das impressoras",
+                      "Pedido pago fica protegido: só o andamento muda; cancelar registra a devolução",
+                      "Entre com seu e-mail em Configurações › Celular"
                   ]
 }

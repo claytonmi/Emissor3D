@@ -1,13 +1,13 @@
 {
-    "versao":  "2.5.0",
+    "versao":  "2.5.1",
     "data":  "2026-12-09",
-    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.0.exe",
-    "sha256":  "7321fc2a0b0977a457749bce861732a3c9aac3b35e1a4d2d7d561b924e215907",
-    "tamanho":  4488552,
+    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.1.exe",
+    "sha256":  "d8de739b390c15856763c15a43e1167b9675ddc345bd9f6c0698c7693eeaf45b",
+    "tamanho":  4492234,
     "novidades":  [
-                      "Arquivos de impressão no produto e envio direto para a impressora Bambu pela rede",
-                      "Estado das impressoras na tela e sininho de avisos",
-                      "Cartão e boleto pelo Mercado Pago com baixa automática (assinatura)",
-                      "Teste grátis de 7 dias da assinatura e backup com os arquivos de impressão"
+                      "Painel mostra suas impressoras com foto e o estado (imprimindo, parada...)",
+                      "Tempo de impressão do produto em horas e minutos (ex.: 1 h 30 min)",
+                      "Arquivos de impressão: modelo da impressora reconhecido sem repetir na lista",
+                      "Correções: programa fecha sem erro, telas sem cortes"
                   ]
 }

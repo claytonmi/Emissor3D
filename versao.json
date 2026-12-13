@@ -1,15 +1,15 @@
 {
-    "versao":  "2.5.2",
-    "data":  "2026-12-12",
-    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.2.exe",
-    "sha256":  "812e4fb1cf63c03442a496d2daedbfc932165832902fb435ecb9e94327acf3f8",
-    "tamanho":  4515403,
+    "versao":  "2.5.3",
+    "data":  "2026-12-13",
+    "url":  "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.3.exe",
+    "sha256":  "bf27f0201b63ef5c025229b4e917aac74e53c92d81f9a586eec3168b581758f1",
+    "tamanho":  4542711,
     "novidades":  [
-                      "Fila de produção: envie o pedido e acompanhe cada peça",
-                      "Estoque de filamento com código de barras do rolo e baixa no pedido pago",
-                      "Restaurar backup pelo programa e botão Notas da versão",
-                      "Margem de lucro sobre o preço de venda (PC e celular)",
-                      "App do celular avisa quando há versão nova",
-                      "Correções: lista de impressoras, sincronização do celular, telas cortadas"
+                      "Previsão de entrega pela fila: fim da impressão e retirada ou despacho previsto",
+                      "Avisos de retirada e de risco de atraso, com Confirmar retirada",
+                      "Pedido com entrega por Retirada ou Despacho",
+                      "Tempo e peso de impressão lidos dos arquivos do produto",
+                      "Fila com impressora, tempo, ordem e fim previsto",
+                      "Produção e entrega nas Configurações (troca de peças a qualquer hora ou em horários)"
                   ]
 }

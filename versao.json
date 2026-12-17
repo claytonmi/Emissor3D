@@ -1,12 +1,16 @@
 {
-    "versao": "2.5.4",
-    "data": "2026-12-14",
-    "url": "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.4.exe",
-    "sha256": "13bd97ba248043392e50b19bee49962106d47322c5db40efe4a1931a1a4972bd",
-    "tamanho": 4544107,
-    "novidades": [
-        "Painel reorganizado: faturamento, ações rápidas e impressoras lado a lado",
-        "Calculadora mostra a margem também como acréscimo sobre o custo",
-        "Novo botão Reportar um problema em Configurações › Atualizações"
-    ]
+  "versao": "2.5.5",
+  "data": "2026-12-17",
+  "url": "https://emissor3d.pages.dev/download/Emissor3D-Setup-2.5.5.exe",
+  "sha256": "a1ea4250d28341b72207c1a28a73582ca90a15f24d128509c27b775904343ead",
+  "tamanho": 4625507,
+  "novidades": [
+    "Vários computadores na mesma loja: ligue outro PC ao principal com um código de 8 letras e todos usam os mesmos dados",
+    "Usuários com senha: Administrador e Dia a dia, com primeiro acesso que cria a senha",
+    "Aviso ao salvar quando outra pessoa mudou o mesmo cadastro ou pedido",
+    "Materiais em cartões com estoque e aviso de filamento que vai faltar",
+    "Pedido Despachado com rastreio e mensagem de envio",
+    "Configurações como submenu na barra lateral",
+    "App do celular abre na Calculadora, com envio pelo WhatsApp"
+  ]
 }
